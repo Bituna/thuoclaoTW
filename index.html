@@ -3123,84 +3123,196 @@ div[id^="_"][id$="_modal"] > div, div[id="_cm_ov"] > div, div[id="_print_picker"
 </div>
 
 <!-- CÀI ĐẶT -->
+<style>
+#page-cd .cd-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:16px}
+#page-cd .cd-tab{display:flex;align-items:center;gap:10px;text-align:left;padding:12px 14px;border:1.5px solid var(--border);border-radius:12px;background:#fff;cursor:pointer;transition:all .15s;font:inherit;color:var(--text)}
+#page-cd .cd-tab:hover{border-color:#93c5fd;transform:translateY(-1px);box-shadow:0 4px 12px rgba(15,40,80,.06)}
+#page-cd .cd-tab.on{border-color:var(--cdc,var(--accent));box-shadow:0 0 0 3px color-mix(in srgb,var(--cdc,var(--accent)) 15%,transparent);background:color-mix(in srgb,var(--cdc,var(--accent)) 5%,#fff)}
+#page-cd .cd-ico{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;background:color-mix(in srgb,var(--cdc,var(--accent)) 13%,#fff)}
+#page-cd .cd-tt{font-size:13px;font-weight:700;line-height:1.25}
+#page-cd .cd-ts{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.3}
+#page-cd .cd-panel:not(.cd-on){display:none!important}
+#page-cd .cd-card{background:#fff;border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:14px}
+#page-cd .cd-head{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--border);background:linear-gradient(to right,color-mix(in srgb,var(--cdc,var(--accent)) 7%,#fff),#fff)}
+#page-cd .cd-head h3{margin:0;font-size:15px;font-weight:700}
+#page-cd .cd-head p{margin:2px 0 0;font-size:12px;color:var(--muted)}
+#page-cd .cd-body{padding:6px 18px 14px}
+#page-cd .cd-grp{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--cdc,var(--accent));margin:14px 0 2px}
+#page-cd .cd-row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:10px 0;border-bottom:1px dashed #e5e9f0}
+#page-cd .cd-row:last-child{border-bottom:none}
+#page-cd .cd-lbl{min-width:0}
+#page-cd .cd-lbl b{display:block;font-size:13px;font-weight:600}
+#page-cd .cd-lbl small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.4}
+#page-cd .cd-lbl small strong{color:var(--text)}
+#page-cd .cd-ctl{display:flex;align-items:center;gap:6px;flex-shrink:0}
+#page-cd .cd-ctl input,#page-cd .cd-ctl select{border:1px solid #cbd5e1;border-radius:8px;padding:7px 10px;background:#fff;font-size:13px;outline:none}#page-cd .cd-ctl input:focus,#page-cd .cd-ctl select:focus{border-color:var(--cdc,var(--accent));box-shadow:0 0 0 3px color-mix(in srgb,var(--cdc,var(--accent)) 15%,transparent)}#page-cd .cd-ctl input[type=number]{width:84px;text-align:right;font-weight:600}#page-cd .cd-ctl :disabled{background:#f1f5f9;color:#64748b}
+#page-cd .cd-unit{font-size:12px;color:var(--muted);min-width:34px}
+#page-cd .cd-foot{display:flex;align-items:center;gap:10px;padding:12px 18px;border-top:1px solid var(--border);background:#f8fafc}
+#page-cd .cd-2col{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+#page-cd .cd-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;padding-top:10px}
+#page-cd .cd-fields .fg label{font-size:12px;font-weight:600}
+#page-cd .cd-full{grid-column:1/-1}
+#page-cd .cd-sign{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#page-cd .cd-sign .fg{background:#f8fafc;border:1px solid #e5e9f0;border-radius:10px;padding:8px 10px}
+#page-cd .cd-switch{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:10px;background:#f8fafc;border:1px solid #e5e9f0;font-size:13px;font-weight:600;cursor:pointer;margin-top:10px}
+#page-cd .cd-switch input{width:18px;height:18px}
+#page-cd .cd-note{font-size:12px;color:var(--muted);background:#f1f5f9;border-radius:10px;padding:10px 12px;margin-top:10px;line-height:1.5}
+#page-cd .cd-bk{display:flex;align-items:center;gap:18px;padding:14px 0}
+#page-cd .cd-bk-ico{font-size:42px}
+#page-cd .cd-bk ul{margin:6px 0 0;padding-left:18px;font-size:12px;color:var(--muted);columns:2}
+@media(max-width:900px){#page-cd .cd-2col,#page-cd .cd-fields{grid-template-columns:1fr}#page-cd .cd-sign{grid-template-columns:1fr 1fr}}
+</style>
 <div class="page" id="page-cd">
   <div class="page-header"><h1>Cài đặt</h1><p>Cấu hình hệ thống</p></div>
   <div class="page-body">
-    <div class="card" style="max-width:480px;margin-bottom:14px">
-      <div class="card-title" style="color:var(--text)">Thông tin đơn vị</div>
-      <div class="fg" style="margin-bottom:10px"><label for="info-unit-name">Tên đơn vị</label><input type="text" id="info-unit-name" aria-label="Tên đơn vị" value="" placeholder="Tên đơn vị" style="width:100%;background:#f1f5f9" readonly title="Tên đơn vị lấy từ cây tổ chức — admin đổi ở trang Tài khoản"></div>
-      <div class="fg" style="margin-bottom:10px"><label for="info-address">Địa chỉ</label><input type="text" id="info-address" aria-label="Địa chỉ" value="" placeholder="Địa chỉ" style="width:100%"></div>
-      <div class="fg" style="margin-bottom:12px"><label for="info-phone">Điện thoại</label><input type="text" id="info-phone" aria-label="Điện thoại" value="" placeholder="Số điện thoại" style="width:100%"></div>
-      <div class="fg" style="margin-bottom:10px"><label for="info-place">Địa danh trên mẫu in <span style="font-weight:400;color:var(--muted)">(dòng "…, ngày … tháng … năm")</span></label><input type="text" id="info-place" placeholder="Để trống = tự lấy theo tên tỉnh / huyện" style="width:100%"></div>
-      <div style="font-size:12px;font-weight:700;margin:4px 0 6px">Người ký trên mẫu in <span style="font-weight:400;color:var(--muted)">(để trống = chừa chỗ ký tay)</span></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
-        <div class="fg"><label for="info-sign-lap" style="font-size:11px">Người lập báo cáo</label><input type="text" id="info-sign-lap" style="width:100%"></div>
-        <div class="fg"><label for="info-sign-duoc" style="font-size:11px">Trưởng khoa Dược</label><input type="text" id="info-sign-duoc" style="width:100%"></div>
-        <div class="fg"><label for="info-sign-tcl" style="font-size:11px">Bác sĩ phụ trách TCL</label><input type="text" id="info-sign-tcl" style="width:100%"></div>
-        <div class="fg"><label for="info-sign-tt" style="font-size:11px">Thủ trưởng đơn vị</label><input type="text" id="info-sign-tt" style="width:100%"></div>
+    <div class="cd-tabs" id="cd-tabs">
+      <button class="cd-tab on" data-cd="info" onclick="cdTab('info')" style="--cdc:#0C4F9C"><span class="cd-ico">🏥</span><span><div class="cd-tt">Thông tin đơn vị</div><div class="cd-ts">Địa chỉ, người ký mẫu in</div></span></button>
+      <button class="cd-tab admin-cd" data-cd="thr" onclick="cdTab('thr')" style="--cdc:#E87A1E"><span class="cd-ico">🔔</span><span><div class="cd-tt">Ngưỡng & kế hoạch</div><div class="cd-ts">Cảnh báo tồn, hạn dùng, đề xuất</div></span></button>
+      <button class="cd-tab admin-cd" data-cd="deadline" onclick="cdTab('deadline')" style="--cdc:#C00000"><span class="cd-ico">📅</span><span><div class="cd-tt">Hạn nộp báo cáo</div><div class="cd-ts">Hạn tháng / quý, tự khoá</div></span></button>
+      <button class="cd-tab admin-cd" data-cd="backup" onclick="cdTab('backup')" style="--cdc:#1E8E5A"><span class="cd-ico">💾</span><span><div class="cd-tt">Sao lưu dữ liệu</div><div class="cd-ts">Tải toàn bộ ra Excel</div></span></button>
+      <button class="cd-tab admin-cd" data-cd="perm" onclick="cdTab('perm')" style="--cdc:#6A4C9C"><span class="cd-ico">🔐</span><span><div class="cd-tt">Phân quyền chức năng</div><div class="cd-ts">Theo cấp & theo tài khoản</div></span></button>
+    </div>
+
+    <!-- 1. Thông tin đơn vị -->
+    <div class="cd-panel cd-card cd-on" data-cd="info" style="--cdc:#0C4F9C">
+      <div class="cd-head"><span class="cd-ico">🏥</span><div><h3>Thông tin đơn vị</h3><p>Các thông tin này in trên mẫu báo cáo của đơn vị bạn.</p></div></div>
+      <div class="cd-body">
+        <div class="cd-fields">
+          <div class="fg cd-full"><label for="info-unit-name">Tên đơn vị</label><input type="text" id="info-unit-name" aria-label="Tên đơn vị" value="" placeholder="Tên đơn vị" style="width:100%;background:#f1f5f9" readonly title="Tên đơn vị lấy từ cây tổ chức — admin đổi ở trang Tài khoản"></div>
+          <div class="fg"><label for="info-address">Địa chỉ</label><input type="text" id="info-address" aria-label="Địa chỉ" value="" placeholder="Địa chỉ" style="width:100%"></div>
+          <div class="fg"><label for="info-phone">Điện thoại</label><input type="text" id="info-phone" aria-label="Điện thoại" value="" placeholder="Số điện thoại" style="width:100%"></div>
+          <div class="fg cd-full"><label for="info-place">Địa danh trên mẫu in <span style="font-weight:400;color:var(--muted)">(dòng "…, ngày … tháng … năm")</span></label><input type="text" id="info-place" placeholder="Để trống = tự lấy theo tên tỉnh / huyện" style="width:100%"></div>
+        </div>
+        <div class="cd-grp">✍ Người ký trên mẫu in <span style="text-transform:none;font-weight:400;color:var(--muted);letter-spacing:0">(để trống = chừa chỗ ký tay)</span></div>
+        <div class="cd-sign" style="margin-top:8px">
+          <div class="fg"><label for="info-sign-lap" style="font-size:11px">Người lập báo cáo</label><input type="text" id="info-sign-lap" style="width:100%"></div>
+          <div class="fg"><label for="info-sign-duoc" style="font-size:11px">Trưởng khoa Dược</label><input type="text" id="info-sign-duoc" style="width:100%"></div>
+          <div class="fg"><label for="info-sign-tcl" style="font-size:11px">Bác sĩ phụ trách TCL</label><input type="text" id="info-sign-tcl" style="width:100%"></div>
+          <div class="fg"><label for="info-sign-tt" style="font-size:11px">Thủ trưởng đơn vị</label><input type="text" id="info-sign-tt" style="width:100%"></div>
+        </div>
       </div>
-      <div style="font-size:11px;color:var(--muted);margin:-4px 0 10px">Các thông tin này in trên mẫu báo cáo của đơn vị bạn.</div>
-      <button class="btn btn-primary btn-sm" id="btn-save-unit-info" onclick="saveUnitInfo()">Lưu thông tin</button>
+      <div class="cd-foot"><button class="btn btn-primary btn-sm" id="btn-save-unit-info" onclick="saveUnitInfo()">💾 Lưu thông tin</button></div>
     </div>
-    <div class="card admin-cd" id="card-thr" style="max-width:480px">
-      <div class="card-title" style="color:var(--text)">Ngưỡng cảnh báo</div>
-      <div class="fg" style="margin-bottom:6px"><label for="threshold-low-mode">Tồn kho thấp — cách tính</label>
-        <select id="threshold-low-mode" style="width:100%" onchange="_thrLowModeUI()">
-          <option value="months">Theo số tháng dùng còn lại (khuyên dùng)</option>
-          <option value="qty">Theo số viên (một số chung cho mọi thuốc)</option>
-        </select></div>
-      <div class="fg" id="thr-low-months-wrap" style="margin-bottom:10px"><label for="threshold-low-months">Tồn thấp khi đủ dùng dưới X tháng (theo AMC): <strong id="cur-low-months">2</strong></label><input type="number" id="threshold-low-months" min="0.5" max="12" step="0.5" value="2" style="width:80px"></div>
-      <div class="fg" style="margin-bottom:10px"><label for="threshold-low" id="thr-low-label">Tồn kho thấp (viên) — hiện: <strong id="cur-low">200</strong></label><input type="number" id="threshold-low" aria-label="Ngưỡng tồn kho thấp" value="200" style="width:130px"><div id="thr-low-hint" style="font-size:11px;color:var(--muted);margin-top:2px"></div></div>
-      <div class="fg" style="margin-bottom:10px"><label for="threshold-dc-low">Đối chiếu SD — ngưỡng thấp (dưới X% = cảnh báo): <strong id="cur-dc-low">80</strong></label><input type="number" id="threshold-dc-low" min="1" max="99" value="80" style="width:80px"> %</div>
-      <div class="fg" style="margin-bottom:10px"><label for="threshold-dc-high">Đối chiếu SD — ngưỡng cao (trên X% = cảnh báo): <strong id="cur-dc-high">120</strong></label><input type="number" id="threshold-dc-high" min="101" max="300" value="120" style="width:80px"> %</div>
-      <div class="fg" style="margin-bottom:10px"><label for="threshold-warn-months">Cảnh báo AMC — dưới X tháng tồn (Gần hết): <strong id="cur-warn-months">3</strong></label><input type="number" id="threshold-warn-months" min="1" max="12" value="3" style="width:80px"> tháng</div>
-      <div class="fg" style="margin-bottom:10px"><label for="threshold-danger-months">Cảnh báo AMC — dưới X tháng tồn (Nguy hiểm): <strong id="cur-danger-months">2</strong></label><input type="number" id="threshold-danger-months" min="1" max="12" value="2" style="width:80px"> tháng</div>
-      <div class="fg" style="margin-bottom:10px"><label for="threshold-safety-stock">Safety stock (tháng AMC): <strong id="cur-safety-stock">1</strong></label><input type="number" id="threshold-safety-stock" min="0" max="6" value="1" step="0.5" style="width:80px"> tháng</div>
-      <div class="fg" style="margin-bottom:12px"><label for="threshold-exp">Hạn dùng sắp hết (tháng) — hiện: <strong id="cur-exp">6</strong></label><input type="number" id="threshold-exp" aria-label="Ngưỡng hạn dùng sắp hết" value="6" style="width:130px"></div>
-      <div class="card-title" style="color:var(--text);margin-top:16px;padding-top:12px;border-top:1px solid var(--border)">Tham số kế hoạch</div>
-      <div class="fg" style="margin-bottom:10px"><label for="threshold-keep-months">Đề xuất điều chuyển — nơi chuyển giữ lại đủ X tháng: <strong id="cur-keep-months">3</strong></label><input type="number" id="threshold-keep-months" min="1" max="12" step="0.5" value="3" style="width:80px"></div>
-      <div class="fg" style="margin-bottom:10px"><label for="threshold-short-months">Coi là "thiếu thuốc" khi đủ dùng dưới X tháng: <strong id="cur-short-months">1</strong></label><input type="number" id="threshold-short-months" min="0.5" max="6" step="0.5" value="1" style="width:80px"></div>
-      <div class="fg" style="margin-bottom:10px"><label for="threshold-order-months">Đề xuất đặt hàng — nhu cầu X tháng (+ safety stock): <strong id="cur-order-months">3</strong></label><input type="number" id="threshold-order-months" min="1" max="12" step="1" value="3" style="width:80px"></div>
-      <div class="fg" style="margin-bottom:12px"><label for="threshold-over-months">Bản đồ — "thừa" khi tồn trên X tháng: <strong id="cur-over-months">9</strong></label><input type="number" id="threshold-over-months" min="3" max="36" step="1" value="9" style="width:80px"></div>
-      <div id="thr-note" style="display:none;font-size:12px;color:#92400e;background:#fffbeb;border-radius:8px;padding:8px 10px;margin-bottom:10px">🔒 Ngưỡng cảnh báo áp dụng chung toàn quốc — chỉ quản trị viên được thay đổi.</div>
-      <button class="btn btn-primary btn-sm" id="btn-save-thr" onclick="saveSettings()">Lưu cài đặt</button>
-    </div>
-    <div class="card admin-cd" id="card-deadline" style="max-width:480px;margin-top:14px">
-      <div class="card-title" style="color:var(--text)">Hạn nộp báo cáo</div>
-      <label style="display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:13px;cursor:pointer"><input type="checkbox" id="dl-enabled"> Bật hạn nộp báo cáo</label>
-      <div class="fg" style="margin-bottom:10px"><label for="dl-month-day">Báo cáo tháng — hạn ngày (của tháng sau)</label><input type="number" id="dl-month-day" min="1" max="28" value="10" style="width:80px"></div>
-      <div class="fg" style="margin-bottom:10px"><label for="dl-quarter-day">Báo cáo quý (Hàng 1) — hạn ngày (của tháng đầu quý sau)</label><input type="number" id="dl-quarter-day" min="1" max="28" value="15" style="width:80px"></div>
-      <label style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:13px;cursor:pointer"><input type="checkbox" id="dl-autolock" checked> Tự khoá báo cáo của đơn vị khi quá hạn</label>
-      <div style="font-size:11px;color:var(--muted);margin-bottom:12px">Quá hạn: Tổng quan đánh dấu đơn vị chưa nộp; nếu bật tự khoá, đơn vị không sửa được kỳ đó nữa. Mở lại cho 1 đơn vị hoặc tất cả ở Báo cáo → 🔒 Khóa / Mở khóa (bỏ tích) hoặc nút "Mở để sửa".</div>
-      <button class="btn btn-primary btn-sm" onclick="saveDeadlineCfg()">Lưu hạn nộp</button>
-    </div>
-    <div class="card admin-cd" id="card-backup" style="max-width:480px;margin-top:14px">
-      <div class="card-title" style="color:var(--text)">Sao lưu dữ liệu</div>
-      <div style="font-size:12px;color:var(--muted);margin-bottom:10px">Tải toàn bộ dữ liệu về 1 file Excel để lưu trữ: báo cáo thuốc, bệnh nhân, danh mục thuốc, cây đơn vị, phiếu điều chuyển, cấp phát. Không có mật khẩu tài khoản.</div>
-      <div class="fg" style="margin-bottom:10px"><label for="bk-year">Báo cáo của năm</label><select id="bk-year" style="width:140px"></select></div>
-      <button class="btn btn-primary btn-sm" id="btn-backup" onclick="downloadBackup()">⬇ Tải file sao lưu</button>
-    </div>
-    <div class="card admin-cd" id="card-perm" style="margin-top:14px">
-      <div class="card-title" style="color:var(--text)">Phân quyền chức năng</div>
-      <div style="font-size:12px;color:var(--muted);margin-bottom:10px">Trang: <b>Ẩn</b> / <b>Xem</b> / <b>Sửa</b>. Hành động: bật / tắt (chỉ có tác dụng khi trang ở mức đủ quyền). Mặc định = như hiện nay (mọi chức năng bật, vẫn giới hạn theo phạm vi đơn vị). Phân quyền chỉ siết thêm, không mở rộng phạm vi dữ liệu. Quản trị viên luôn toàn quyền.</div>
-      <div style="display:flex;gap:6px;margin-bottom:10px">
-        <button class="btn btn-sm" id="perm-tab-tier" onclick="permTab('tier')">Theo cấp</button>
-        <button class="btn btn-sm" id="perm-tab-user" onclick="permTab('user')">Theo tài khoản (ghi đè)</button>
+
+    <!-- 2. Ngưỡng cảnh báo + Tham số kế hoạch -->
+    <div class="cd-panel cd-card admin-cd" id="card-thr" data-cd="thr" style="--cdc:#E87A1E">
+      <div class="cd-head"><span class="cd-ico">🔔</span><div><h3>Ngưỡng cảnh báo & tham số kế hoạch</h3><p>Áp dụng chung toàn quốc cho Tổng quan, cảnh báo, đề xuất điều chuyển / đặt hàng và bản đồ.</p></div></div>
+      <div class="cd-body">
+        <div id="thr-note" style="display:none;font-size:12px;color:#92400e;background:#fffbeb;border-radius:8px;padding:8px 10px;margin-top:10px">🔒 Ngưỡng cảnh báo áp dụng chung toàn quốc — chỉ quản trị viên được thay đổi.</div>
+        <div class="cd-2col">
+          <div>
+            <div class="cd-grp">📦 Tồn kho thấp</div>
+            <div class="cd-row"><div class="cd-lbl"><b>Cách tính</b><small>Theo tháng dùng còn lại (AMC) hoặc theo số viên</small></div>
+              <div class="cd-ctl"><select id="threshold-low-mode" style="width:230px" onchange="_thrLowModeUI()">
+                <option value="months">Theo số tháng dùng còn lại (khuyên dùng)</option>
+                <option value="qty">Theo số viên (một số chung cho mọi thuốc)</option>
+              </select></div></div>
+            <div class="cd-row" id="thr-low-months-wrap"><div class="cd-lbl"><b>Tồn thấp khi đủ dùng dưới</b><small>Theo AMC · hiện: <strong id="cur-low-months">2</strong></small></div>
+              <div class="cd-ctl"><input type="number" id="threshold-low-months" min="0.5" max="12" step="0.5" value="2"><span class="cd-unit">tháng</span></div></div>
+            <div class="cd-row"><div class="cd-lbl"><b id="thr-low-label">Tồn kho thấp (số viên)</b><small>hiện: <strong id="cur-low">200</strong> · <span id="thr-low-hint"></span></small></div>
+              <div class="cd-ctl"><input type="number" id="threshold-low" aria-label="Ngưỡng tồn kho thấp" value="200"><span class="cd-unit">viên</span></div></div>
+            <div class="cd-grp">⏳ Cảnh báo theo AMC</div>
+            <div class="cd-row"><div class="cd-lbl"><b>🟠 Gần hết — dưới</b><small>hiện: <strong id="cur-warn-months">3</strong> tháng tồn</small></div>
+              <div class="cd-ctl"><input type="number" id="threshold-warn-months" min="1" max="12" value="3"><span class="cd-unit">tháng</span></div></div>
+            <div class="cd-row"><div class="cd-lbl"><b>🔴 Nguy hiểm — dưới</b><small>hiện: <strong id="cur-danger-months">2</strong> tháng tồn</small></div>
+              <div class="cd-ctl"><input type="number" id="threshold-danger-months" min="1" max="12" value="2"><span class="cd-unit">tháng</span></div></div>
+            <div class="cd-row"><div class="cd-lbl"><b>Safety stock</b><small>hiện: <strong id="cur-safety-stock">1</strong> tháng AMC</small></div>
+              <div class="cd-ctl"><input type="number" id="threshold-safety-stock" min="0" max="6" value="1" step="0.5"><span class="cd-unit">tháng</span></div></div>
+            <div class="cd-row"><div class="cd-lbl"><b>Hạn dùng sắp hết</b><small>hiện: <strong id="cur-exp">6</strong> tháng</small></div>
+              <div class="cd-ctl"><input type="number" id="threshold-exp" aria-label="Ngưỡng hạn dùng sắp hết" value="6"><span class="cd-unit">tháng</span></div></div>
+          </div>
+          <div>
+            <div class="cd-grp">⚖ Đối chiếu sử dụng</div>
+            <div class="cd-row"><div class="cd-lbl"><b>Ngưỡng thấp — dưới</b><small>Cảnh báo khi SD thực tế dưới X% dự trù · hiện: <strong id="cur-dc-low">80</strong>%</small></div>
+              <div class="cd-ctl"><input type="number" id="threshold-dc-low" min="1" max="99" value="80"><span class="cd-unit">%</span></div></div>
+            <div class="cd-row"><div class="cd-lbl"><b>Ngưỡng cao — trên</b><small>Cảnh báo khi SD thực tế trên X% · hiện: <strong id="cur-dc-high">120</strong>%</small></div>
+              <div class="cd-ctl"><input type="number" id="threshold-dc-high" min="101" max="300" value="120"><span class="cd-unit">%</span></div></div>
+            <div class="cd-grp">📈 Tham số kế hoạch</div>
+            <div class="cd-row"><div class="cd-lbl"><b>Đề xuất điều chuyển</b><small>Nơi chuyển giữ lại đủ · hiện: <strong id="cur-keep-months">3</strong> tháng</small></div>
+              <div class="cd-ctl"><input type="number" id="threshold-keep-months" min="1" max="12" step="0.5" value="3"><span class="cd-unit">tháng</span></div></div>
+            <div class="cd-row"><div class="cd-lbl"><b>Coi là "thiếu thuốc"</b><small>Khi đủ dùng dưới · hiện: <strong id="cur-short-months">1</strong> tháng</small></div>
+              <div class="cd-ctl"><input type="number" id="threshold-short-months" min="0.5" max="6" step="0.5" value="1"><span class="cd-unit">tháng</span></div></div>
+            <div class="cd-row"><div class="cd-lbl"><b>Đề xuất đặt hàng</b><small>Nhu cầu X tháng (+ safety stock) · hiện: <strong id="cur-order-months">3</strong></small></div>
+              <div class="cd-ctl"><input type="number" id="threshold-order-months" min="1" max="12" step="1" value="3"><span class="cd-unit">tháng</span></div></div>
+            <div class="cd-row"><div class="cd-lbl"><b>Bản đồ — "thừa"</b><small>Khi tồn trên · hiện: <strong id="cur-over-months">9</strong> tháng</small></div>
+              <div class="cd-ctl"><input type="number" id="threshold-over-months" min="3" max="36" step="1" value="9"><span class="cd-unit">tháng</span></div></div>
+          </div>
+        </div>
       </div>
-      <div id="perm-user-bar" style="display:none;margin-bottom:10px;gap:8px;align-items:center;flex-wrap:wrap">
-        <input type="text" id="perm-user-q" placeholder="🔍 Tìm tài khoản / đơn vị" oninput="permFillUsers()" style="width:220px">
-        <select id="perm-user-sel" onchange="permRender()" style="min-width:320px"></select>
-        <button class="btn btn-sm" onclick="permClearUser()">Xóa ghi đè của tài khoản này</button>
+      <div class="cd-foot"><button class="btn btn-primary btn-sm" id="btn-save-thr" onclick="saveSettings()">💾 Lưu cài đặt</button></div>
+    </div>
+
+    <!-- 3. Hạn nộp báo cáo -->
+    <div class="cd-panel cd-card admin-cd" id="card-deadline" data-cd="deadline" style="--cdc:#C00000">
+      <div class="cd-head"><span class="cd-ico">📅</span><div><h3>Hạn nộp báo cáo</h3><p>Tổng quan đánh dấu đơn vị chưa nộp khi quá hạn.</p></div></div>
+      <div class="cd-body">
+        <label class="cd-switch"><input type="checkbox" id="dl-enabled"> Bật hạn nộp báo cáo</label>
+        <div class="cd-row"><div class="cd-lbl"><b>Báo cáo tháng</b><small>Hạn nộp vào ngày … của tháng sau</small></div>
+          <div class="cd-ctl"><span class="cd-unit">ngày</span><input type="number" id="dl-month-day" min="1" max="28" value="10"></div></div>
+        <div class="cd-row"><div class="cd-lbl"><b>Báo cáo quý (Hàng 1)</b><small>Hạn nộp vào ngày … của tháng đầu quý sau</small></div>
+          <div class="cd-ctl"><span class="cd-unit">ngày</span><input type="number" id="dl-quarter-day" min="1" max="28" value="15"></div></div>
+        <label class="cd-switch"><input type="checkbox" id="dl-autolock" checked> 🔒 Tự khoá báo cáo của đơn vị khi quá hạn</label>
+        <div class="cd-note">Nếu bật tự khoá, đơn vị không sửa được kỳ đó nữa. Mở lại cho 1 đơn vị hoặc tất cả ở <b>Báo cáo → 🔒 Khóa / Mở khóa</b> (bỏ tích) hoặc nút <b>"Mở để sửa"</b>.</div>
       </div>
-      <div id="perm-matrix" style="overflow:auto;max-height:70vh;border:1px solid var(--border);border-radius:8px"></div>
-      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
-        <button class="btn btn-primary btn-sm" id="btn-save-perm" onclick="permSave()">Lưu phân quyền</button>
+      <div class="cd-foot"><button class="btn btn-primary btn-sm" onclick="saveDeadlineCfg()">💾 Lưu hạn nộp</button></div>
+    </div>
+
+    <!-- 4. Sao lưu -->
+    <div class="cd-panel cd-card admin-cd" id="card-backup" data-cd="backup" style="--cdc:#1E8E5A">
+      <div class="cd-head"><span class="cd-ico">💾</span><div><h3>Sao lưu dữ liệu</h3><p>Tải toàn bộ dữ liệu về 1 file Excel để lưu trữ. Không có mật khẩu tài khoản.</p></div></div>
+      <div class="cd-body">
+        <div class="cd-bk"><div class="cd-bk-ico">📊</div><div style="flex:1"><b style="font-size:13px">File gồm:</b>
+          <ul><li>Báo cáo thuốc</li><li>Bệnh nhân</li><li>Danh mục thuốc</li><li>Cây đơn vị</li><li>Phiếu điều chuyển</li><li>Cấp phát</li></ul></div></div>
+        <div class="cd-row"><div class="cd-lbl"><b>Báo cáo của năm</b><small>Chọn năm cần lấy báo cáo</small></div>
+          <div class="cd-ctl"><select id="bk-year" style="width:140px"></select></div></div>
+      </div>
+      <div class="cd-foot"><button class="btn btn-primary btn-sm" id="btn-backup" onclick="downloadBackup()">⬇ Tải file sao lưu</button></div>
+    </div>
+
+    <!-- 5. Phân quyền chức năng -->
+    <div class="cd-panel cd-card admin-cd" id="card-perm" data-cd="perm" style="--cdc:#6A4C9C">
+      <div class="cd-head"><span class="cd-ico">🔐</span><div><h3>Phân quyền chức năng</h3><p>Mặc định như hiện nay; chỉ siết thêm, không mở rộng phạm vi dữ liệu. Quản trị viên luôn toàn quyền.</p></div></div>
+      <div class="cd-body">
+        <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin:10px 0">
+          <span><b>Trang:</b> <span style="color:#b91c1c">Ẩn</span> · <span style="color:#b45309">Xem</span> · <span style="color:#15803d">Sửa</span></span>
+          <span><b>Hành động:</b> bật / tắt — chỉ có tác dụng khi trang đủ mức</span>
+        </div>
+        <div style="display:flex;gap:6px;margin-bottom:10px">
+          <button class="btn btn-sm" id="perm-tab-tier" onclick="permTab('tier')">Theo cấp</button>
+          <button class="btn btn-sm" id="perm-tab-user" onclick="permTab('user')">Theo tài khoản (ghi đè)</button>
+        </div>
+        <div id="perm-user-bar" style="display:none;margin-bottom:10px;gap:8px;align-items:center;flex-wrap:wrap">
+          <input type="text" id="perm-user-q" placeholder="🔍 Tìm tài khoản / đơn vị" oninput="permFillUsers()" style="width:220px">
+          <select id="perm-user-sel" onchange="permRender()" style="min-width:320px"></select>
+          <button class="btn btn-sm" onclick="permClearUser()">Xóa ghi đè của tài khoản này</button>
+        </div>
+        <div id="perm-matrix" style="overflow:auto;max-height:65vh;border:1px solid var(--border);border-radius:8px"></div>
+      </div>
+      <div class="cd-foot">
+        <button class="btn btn-primary btn-sm" id="btn-save-perm" onclick="permSave()">💾 Lưu phân quyền</button>
         <button class="btn btn-sm" onclick="permResetTiers()">Khôi phục mặc định (theo cấp)</button>
-        <span id="perm-status" style="font-size:12px;color:var(--muted);align-self:center"></span>
+        <span id="perm-status" style="font-size:12px;color:var(--muted)"></span>
       </div>
     </div>
   </div>
 </div>
+<script>
+function cdTab(k){
+  var pg=document.getElementById('page-cd'); if(!pg) return;
+  pg.querySelectorAll('.cd-tab').forEach(function(t){ t.classList.toggle('on', t.getAttribute('data-cd')===k); });
+  pg.querySelectorAll('.cd-panel').forEach(function(p){ p.classList.toggle('cd-on', p.getAttribute('data-cd')===k); });
+  try{ localStorage.setItem('tl_cd_tab', k); }catch(e){}
+}
+// Gọi khi mở trang Cài đặt: chọn lại thẻ cũ (nếu còn thấy), ẩn thanh thẻ khi chỉ có 1 mục
+function _cdTabInit(){
+  var pg=document.getElementById('page-cd'); if(!pg) return;
+  var tabs=[].slice.call(pg.querySelectorAll('.cd-tab')).filter(function(t){ return t.style.display!=='none'; });
+  var bar=document.getElementById('cd-tabs'); if(bar) bar.style.display = tabs.length>1 ? '' : 'none';
+  var k=''; try{ k=localStorage.getItem('tl_cd_tab')||''; }catch(e){}
+  if(!tabs.some(function(t){ return t.getAttribute('data-cd')===k; })) k = tabs.length ? tabs[0].getAttribute('data-cd') : 'info';
+  cdTab(k);
+}
+</script>
 
 <!-- CHUÔNG ĐÃ CHUYỂN VÀO HEADER BÁO CÁO -->
 <div class="page" id="page-bn">
@@ -8120,7 +8232,7 @@ function nav(page,el){
   if(page==='bc'){renderBVPH();renderBC();}
   if(page==='thuoc'){renderCatalog();renderDrugTable();}
   if(page==='tk')renderAccounts();
-  if(page==='cd'){ _thrFillUI(); _fillUnitInfoUI(); _loadUnitInfo().then(_fillUnitInfoUI); _fillBackupYears(); _loadDeadlineCfg(true).then(_fillDeadlineUI); }
+  if(page==='cd'){ _thrFillUI(); _fillUnitInfoUI(); _loadUnitInfo().then(_fillUnitInfoUI); _fillBackupYears(); _loadDeadlineCfg(true).then(_fillDeadlineUI); try{ _thrLockUI(); }catch(e){} _cdTabInit(); }
   if(page==='bn'){ renderPatientPage(); }
   if(page==='pp'){ ppOpen(); }
 }
