@@ -35,6 +35,7 @@ Chạy lần lượt, mỗi file 1 lần (chạy lại vẫn an toàn):
 16. `sql/16_xac_thuc_phien.sql` — đăng nhập qua `app_login` (tạm khoá sau 8 lần sai / 15 phút), mã phiên lưu dạng băm, gia hạn phiên bằng mã phiên, hàm quản trị xác thực bằng phiên; **mọi người phải đăng nhập lại 1 lần**
 17. `sql/17_toan_ven_so_lieu.sql` — không còn kẹp số về 0 khi trừ (báo `ERR_MISMATCH`), `report_add_tinh` tôn trọng kỳ đã chốt, xoá mềm bệnh nhân, xoá dòng báo cáo trọn 1 giao dịch (`report_row_delete`), chặn ký tự `< > " ' \`` trong thuốc / lô / hạn / tên đơn vị
 19. `sql/19_hieu_nang.sql` — chỉ mục cho lượt làm mới nhẹ mỗi phút; lan tồn đầu trả mốc `edited_at` để chống ghi đè không báo nhầm
+20. `sql/20_dieu_chuyen_ngang_lien_cap.sql` — từ chối / huỷ / đổi ngày phiếu **Xuất Tổ CL** trả lại cả Xuất TCL của kho (trước đây chỉ trừ Tỉnh cấp đơn vị → thuốc “biến mất” khỏi hệ thống); xác nhận phiếu Xuất ĐC / Xuất tỉnh khác không được ghi vào kỳ đã chốt của bên nhận. Chạy lại an toàn, chạy được độc lập sau 15–19
 18. `sql/18_bat_che_do_chan.sql` — bật chặn thật (`strict_unit_write`, `strict_period_lock`) — **chỉ chạy sau khi xem nhật ký vi phạm**
 
 ## Triển khai bản sửa theo kiểm toán (12/2026)
@@ -47,7 +48,8 @@ App bản mới **cần** `sql/15`, `sql/16`, `sql/17`, `sql/19` (không còn đ
 4. Sửa tay bệnh nhân / cấp phát chưa gắn được `unit_id` (truy vấn ở cuối `sql/15`).
 5. Thêm mã `integrity` cho thẻ script SheetJS (hướng dẫn ngay trong `index.html`).
 6. Sau 1–2 tuần, xem `security_violations`; nếu sạch thì chạy `sql/18`.
-7. Sau mỗi lần chạy SQL: chạy `sql/kiem_tra_phien_ban_ham.sql` (chỉ đọc) — mọi dòng phải là `true`.
+7. Chạy `sql/20` (không cần khung bảo trì; app cũ và mới đều dùng được).
+8. Sau mỗi lần chạy SQL: chạy `sql/kiem_tra_phien_ban_ham.sql` (chỉ đọc) — mọi dòng phải là `true`.
 
 > Từ khi chạy `sql/15`, các file `02`–`11` **tự từ chối chạy lại** (chạy lại sẽ đưa lỗi cũ trở về).
 > Dựng CSDL mới từ đầu vẫn chạy được 01 → 19 theo thứ tự.

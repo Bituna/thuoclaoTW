@@ -1,6 +1,6 @@
 -- ═══════════════════════════════════════════════════════════════════════
 -- kiem_tra_phien_ban_ham.sql — thuoclaoTW (CHỈ ĐỌC)  [ARC-04]
--- Nhiều hàm được định nghĩa lại qua nhiều file (02 → 19); bản chạy SAU CÙNG là bản đang dùng.
+-- Nhiều hàm được định nghĩa lại qua nhiều file (02 → 20); bản chạy SAU CÙNG là bản đang dùng.
 -- Câu dưới xác nhận CSDL đang chạy đúng bản mới nhất của từng hàm. Mọi dòng phải là true.
 -- Dòng nào false → có file cũ đã bị chạy lại sau bản mới: chạy lại file ghi ở cột "file_moi_nhat".
 -- ═══════════════════════════════════════════════════════════════════════
@@ -21,8 +21,10 @@ with ky_vong(ham, file_moi_nhat, dau_hieu) as (values
   ('report_row_delete',      'sql/17', 'ERR_HAS_TRANSFER'),
   ('trg_patients_soft_delete','sql/17', '_patient_soft_delete'),
   ('cascade_opening_stock',  'sql/19', 'n.edited_at'),
-  ('transfer_reject',        'sql/11', '_period_locked'),
-  ('transfer_cancel',        'sql/11', '_lot_final'),
+  ('transfer_confirm',       'sql/20', '_period_locked'),
+  ('transfer_reject',        'sql/20', '_hub_tcl_add'),
+  ('transfer_cancel',        'sql/20', '_hub_tcl_add'),
+  ('transfer_move_date',     'sql/20', '_hub_tcl_add'),
   ('trg_reports_edit_lock',  'sql/11', 'NEW.open')
 )
 select k.ham, k.file_moi_nhat,
@@ -37,4 +39,5 @@ select 'ix_reports_period_edited' as doi_tuong, to_regclass('public.ix_reports_p
 union all select 'patients.unit_id', exists(select 1 from information_schema.columns where table_name='patients' and column_name='unit_id')
 union all select 'patients.deleted_at', exists(select 1 from information_schema.columns where table_name='patients' and column_name='deleted_at')
 union all select 'reports_ident_chars_chk', exists(select 1 from pg_constraint where conname='reports_ident_chars_chk')
-union all select 'audit_fix_v1', exists(select 1 from public.app_config where key='audit_fix_v1');
+union all select 'audit_fix_v1', exists(select 1 from public.app_config where key='audit_fix_v1')
+union all select 'transfer_fix_v1 (sql/20)', exists(select 1 from public.app_config where key='transfer_fix_v1');
