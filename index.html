@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- SEC-07: chỉ cho phép nạp script / kết nối tới các nguồn cần thiết. 'unsafe-inline' còn cần vì toàn bộ mã đang
+     nằm inline trong file này và dùng onclick="..." — gỡ được sau khi tách file (ARC-01). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.sheetjs.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://tiiddonhpxmoopcztkbt.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Hệ thống Quản lý Thuốc lao — Chương trình Chống lao Quốc gia </title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgdmlld0JveD0iMCAwIDY0IDY0Ij4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0iY2FwQSIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzNkYTVmNSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzE1NjVjMCIvPjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0iY2FwQiIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZmZmZiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2RiZTdmNSIvPjwvbGluZWFyR3JhZGllbnQ+CjwvZGVmcz4KPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzIsMzIpIHJvdGF0ZSgtMzgpIj4KPHJlY3QgeD0iLTI2IiB5PSItMTIiIHdpZHRoPSI1MiIgaGVpZ2h0PSIyNCIgcng9IjEyIiBmaWxsPSJ1cmwoI2NhcEIpIi8+CjxwYXRoIGQ9Ik0tMjYgMCBhMTIgMTIgMCAwIDEgMTIgLTEyIGgxNCB2MjQgaC0xNCBhMTIgMTIgMCAwIDEgLTEyIC0xMiB6IiBmaWxsPSJ1cmwoI2NhcEEpIi8+CjxyZWN0IHg9Ii0yNiIgeT0iLTEyIiB3aWR0aD0iNTIiIGhlaWdodD0iMjQiIHJ4PSIxMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMGQ0YThhIiBzdHJva2Utd2lkdGg9IjIiLz4KPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTEzLDApIiBmaWxsPSIjZmZmZmZmIj48cmVjdCB4PSItMiIgeT0iLTYiIHdpZHRoPSI0IiBoZWlnaHQ9IjEyIiByeD0iMSIvPjxyZWN0IHg9Ii02IiB5PSItMiIgd2lkdGg9IjEyIiBoZWlnaHQ9IjQiIHJ4PSIxIi8+PC9nPgo8ZWxsaXBzZSBjeD0iNiIgY3k9Ii01IiByeD0iNyIgcnk9IjMiIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuMzUiLz4KPC9nPgo8L3N2Zz4K">
 <link rel="alternate icon" type="image/png" href="data:image/png;base64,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">
@@ -1017,7 +1020,12 @@ div[id^="_"][id$="_modal"] > div, div[id="_cm_ov"] > div, div[id="_print_picker"
   .acc-kpi-num{ font-size:22px }
 }
 </style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<!-- SEC-07: SheetJS 0.18.5 (cdnjs, bản cuối trên npm) có lỗi prototype pollution khi đọc file (CVE-2023-30533) và
+     ReDoS (CVE-2024-22363). Bản sửa chỉ phát hành trên CDN chính thức của SheetJS.
+     TODO trước khi deploy: thêm integrity="sha384-..." crossorigin="anonymous" — tính bằng
+       curl -s https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js | openssl dgst -sha384 -binary | openssl base64 -A
+     hoặc tải file về đặt cùng thư mục và đổi src thành "xlsx.full.min.js" (tự host). -->
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 
 <!-- ═══ CSS Quản lý tài khoản (nhúng từ NTP, cô lập trong #tk-app) ═══ -->
 <style>
@@ -1481,9 +1489,7 @@ div[id^="_"][id$="_modal"] > div, div[id="_cm_ov"] > div, div[id="_print_picker"
           </div>
           <div class="fg cat-edit-zone"><label for="cat-note">Ghi chú</label><input type="text" id="cat-note" aria-label="Ghi chú" placeholder="Nguồn gốc, đợt cấp..." style="width:160px"></div>
           <div style="margin-top:auto" class="cat-edit-zone"><button class="btn btn-success" onclick="addCatalog()">+ Thêm vào danh mục</button></div>
-          <div style="margin-top:auto" id="btn-clear-catalog" class="cat-edit-zone">
-            <button class="btn btn-danger btn-sm" onclick="clearAllCatalog()" title="Xóa toàn bộ danh mục thuốc (chỉ Admin)">🗑 Xóa tất cả</button>
-          </div>
+          <!-- Đã gỡ nút "Xóa tất cả" danh mục: không xoá trên hệ thống mà vẫn báo đã xoá (BIZ-10) -->
           <div style="margin-top:auto">
             <button id="btn-save-catalog" class="btn btn-sm" style="background:#1a5276;color:white" onclick="saveCatalogNow()" title="Lưu & khóa danh mục">💾 Lưu danh mục</button>
             <button id="btn-unlock-catalog" class="btn btn-sm" style="background:#e67e22;color:white;display:none" onclick="unlockCatalog()" title="Mở lại để chỉnh sửa">🔓 Mở lại</button>
@@ -1909,20 +1915,7 @@ div[id^="_"][id$="_modal"] > div, div[id="_cm_ov"] > div, div[id="_print_picker"
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1a5276" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
           <span id="bvph-zone-title-txt">Kho — Báo cáo riêng</span>
         </div>
-        <div class="del-dd no-print">
-          <button class="btn btn-sm" style="color:var(--danger);border:1px solid var(--danger);background:white" onclick="toggleDel('bvph',event)">🗑 Xóa dữ liệu ▾</button>
-          <div class="del-dd-menu" id="del-bvph">
-            <div class="del-dd-item" onclick="clearRows('bvph')">
-              <svg viewBox="0 0 24 24" fill="none" stroke="var(--warning)" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
-              Xóa toàn bộ thuốc trong bảng
-            </div>
-            <div class="del-dd-item" id="del-bvph-all" onclick="clearAll('bvph')">
-              <svg viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-              <span>Xóa tất cả dữ liệu (Admin)</span>
-              <span id="lock-bvph" style="margin-left:auto">🔒</span>
-            </div>
-          </div>
-        </div>
+        <!-- Đã gỡ menu "Xóa dữ liệu": thao tác chỉ xoá trên màn hình, không xoá trên hệ thống (BIZ-10). Xoá từng dòng bằng nút Xoá của dòng. -->
       </div>
 
       <!-- CẢNH BÁO KHỚP SỐ LIỆU -->
@@ -2046,20 +2039,7 @@ div[id^="_"][id$="_modal"] > div, div[id="_cm_ov"] > div, div[id="_print_picker"
     <div id="bc-zone">
       <div class="tbl-hd-bar">
         <h3 id="bc-table-title">Báo cáo tổng hợp — 22 đơn vị tuyến</h3>
-        <div class="del-dd no-print">
-          <button class="btn btn-sm" style="color:var(--danger);border:1px solid var(--danger);background:white" onclick="toggleDel('other',event)">🗑 Xóa dữ liệu ▾</button>
-          <div class="del-dd-menu" id="del-other">
-            <div class="del-dd-item" onclick="clearRows('other')">
-              <svg viewBox="0 0 24 24" fill="none" stroke="var(--warning)" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
-              Xóa toàn bộ thuốc trong bảng
-            </div>
-            <div class="del-dd-item" id="del-other-all" onclick="clearAll('other')">
-              <svg viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-              <span>Xóa tất cả dữ liệu (Admin)</span>
-              <span id="lock-other" style="margin-left:auto">🔒</span>
-            </div>
-          </div>
-        </div>
+        <!-- Đã gỡ menu "Xóa dữ liệu": thao tác chỉ xoá trên màn hình, không xoá trên hệ thống (BIZ-10). Xoá từng dòng bằng nút Xoá của dòng. -->
       </div>
       <div class="tbl-wrap" style="max-height:420px;overflow-y:auto;position:relative">
         <table style="border-collapse:collapse;width:100%">
@@ -3687,8 +3667,12 @@ var SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
     if (o !== v) xssChanged = true;
     return o;
   }
+  // Trường ĐỊNH DANH (khoá upsert, so khớp theo tên): KHÔNG đổi ký tự — đổi sẽ làm lệch khoá và sinh
+  // dòng trùng khi lưu lại (BIZ-12). Máy chủ đã chặn ký tự < > " ' ` ở các trường này (sql/17),
+  // nơi hiển thị dùng _escH.
+  var ID_KEYS = { drug:1, lot:1, exp:1, unit:1, from_unit:1, to_unit:1, notif_for:1, period:1, phan_loai:1, bc_month:1 };
   function deepClean(v, key) {
-    if (typeof v === 'string') return /[<>`"']/.test(v) ? cleanStr(v, !!Q_KEYS[key]) : v;
+    if (typeof v === 'string') return (ID_KEYS[key] || !/[<>`"']/.test(v)) ? v : cleanStr(v, !!Q_KEYS[key]);
     if (Array.isArray(v)) { for (var i = 0; i < v.length; i++) v[i] = deepClean(v[i], key); return v; }
     if (v && typeof v === 'object') { for (var k in v) if (Object.prototype.hasOwnProperty.call(v, k)) v[k] = deepClean(v[k], k); return v; }
     return v;
@@ -4152,7 +4136,7 @@ var SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
     }
 
     var bodyKey = (method === 'POST' && init && typeof init.body === 'string') ? init.body : '';
-    var key = method + ' ' + url + ' ' + bodyKey;
+    var key = method + ' ' + url + ' ' + bodyKey + ' #' + (window.__appSess ? String(window.__appSess).slice(-12) : '');
     var hit = cache.get(key);
     // (13) Số liệu tồn kho & phiếu điều chuyển luôn đọc mới (không dùng cache 8s) —
     //      tránh hiện số cũ ngay sau khi NGƯỜI KHÁC vừa sửa. Vẫn gộp request trùng đang chạy.
@@ -4161,7 +4145,8 @@ var SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
     if (inflight.has(key)) { S.dedup++; return inflight.get(key).then(function (r) { return r.clone(); }); }
 
     var g = gen;
-    var p = readFetch(url, init).then(function (r) {
+    // Đọc khi phiên hết hạn: máy chủ báo ERR_SESSION (sql/15) → gia hạn phiên rồi đọc lại 1 lần
+    var p = secRetry(function (i) { return readFetch(url, i); }, init).then(function (r) {
       if (inflight.get(key) === p) inflight.delete(key);
       if (r.ok && g === gen) {
         if (cache.size > 300) { var now = Date.now(); cache.forEach(function (v, k) { if (now - v.t > TTL) cache.delete(k); }); }
@@ -4173,6 +4158,8 @@ var SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
     inflight.set(key, p);
     return p.then(function (r) { return r.clone(); });
   };
+  // Xoá cache đọc (gọi khi đổi phiên đăng nhập: dữ liệu đọc trước đó thuộc phiên khác)
+  window.__sbClearCache = function () { gen++; cache.clear(); inflight.clear(); };
 })();
 
 
@@ -4611,9 +4598,30 @@ async function saveToSupabase(periodKey, opts){
       }
       return {ok:_res.ok, status:_res.status, text:_t};
     };
+    // Dòng MỚI (chưa có mốc edited_at): chỉ CHÈN, không ghi đè. Máy chủ đã có dòng cùng khoá (người khác vừa
+    // tạo) → coi là xung đột, tải số của họ về thay vì đè lên (BIZ-13). Tách riêng vì PostgREST yêu cầu
+    // mọi dòng trong 1 lần gửi có cùng bộ cột (dòng cũ có base_edited_at, dòng mới không có).
+    var _postNew = async function(arr){
+      var _res = await fetch(_reportsUpsertUrl + '&select=unit_id,period,phan_loai,drug,lot,exp,edited_at', {
+        method: 'POST',
+        headers: Object.assign({}, hdBase, {'Prefer': 'resolution=ignore-duplicates,return=representation'}),
+        body: JSON.stringify(arr)
+      });
+      if(!_res.ok){ var _tn = await _res.text(); return {ok:false, status:_res.status, text:_tn}; }
+      var _got = {};
+      try{ (await _res.json() || []).forEach(function(x){ var k = _keyDb(x); _got[k] = 1; _savedTs[k] = x.edited_at || null; }); }catch(_e){}
+      arr.forEach(function(x){ if(!_got[_keyDb(x)]) _conflicts.push(x); });
+      return {ok:true};
+    };
     var _upsertChunks = async function(){
-      for(var _ci=0; _ci<_dbRowsAll.length; _ci+=_SAVE_CHUNK){
-        var _chunk = _dbRowsAll.slice(_ci, _ci+_SAVE_CHUNK);
+      var _newRows = _dbRowsAll.filter(function(x){ return !('base_edited_at' in x); });
+      for(var _ni=0; _ni<_newRows.length; _ni+=_SAVE_CHUNK){
+        var _rn = await _postNew(_newRows.slice(_ni, _ni+_SAVE_CHUNK));
+        if(!_rn.ok) return _rn.status+': '+_rn.text.slice(0,160);
+      }
+      var _oldRows = _dbRowsAll.filter(function(x){ return ('base_edited_at' in x); });
+      for(var _ci=0; _ci<_oldRows.length; _ci+=_SAVE_CHUNK){
+        var _chunk = _oldRows.slice(_ci, _ci+_SAVE_CHUNK);
         var _r = await _postRows(_chunk);
         if(_r.ok) continue;
         if(_r.text.indexOf('ERR_CONFLICT') < 0) return _r.status+': '+_r.text.slice(0,160);
@@ -4661,6 +4669,8 @@ async function saveToSupabase(periodKey, opts){
     // Nếu ghi reports thất bại → báo NGAY cho người dùng (dữ liệu chưa lên cloud!)
     if(!upsertOk){
       var _errMsg = saveError || 'lỗi không xác định';
+      if(/_ident_chars_chk/.test(_errMsg)) _errMsg = 'tên thuốc / số lô / hạn dùng không được chứa các ký tự < > " \' `';
+      else if(/ERR_LOCKED/.test(_errMsg)) _errMsg = 'kỳ này đã chốt — nhờ quản trị viên mở kỳ';
       var _is503 = _errMsg.indexOf('503') >= 0;
       if(_is503){
         toast('❌ Máy chủ Supabase lỗi 503 (có thể project bị tạm dừng). Vào supabase.com kiểm tra project còn Active không.', 'var(--danger)');
@@ -4762,9 +4772,16 @@ async function _saveSupaCatalog(){
     body:body
   });
   if(!upRes.ok){
-    // Nếu chưa có UNIQUE để merge → POST thường (chấp nhận có thể trùng, không xóa)
-    var insRes = await fetch(SUPA_URL+'/rest/v1/catalog', {method:'POST', headers:hdPost, body:body});
-    if(!insRes.ok) console.warn('Lưu catalog: '+insRes.status);
+    var upTxt = ''; try{ upTxt = await upRes.text(); }catch(e){}
+    // CHỈ khi bảng thiếu ràng buộc UNIQUE(drug,lot,exp) mới POST thường. Lỗi khác (quyền, phiên, dữ liệu)
+    // mà POST thường sẽ sinh dòng danh mục trùng (BIZ-10) → báo lỗi.
+    if(/42P10|no unique or exclusion constraint/i.test(upTxt)){
+      var insRes = await fetch(SUPA_URL+'/rest/v1/catalog', {method:'POST', headers:hdPost, body:body});
+      if(!insRes.ok) console.warn('Lưu catalog: '+insRes.status);
+    } else {
+      var upMsg = upTxt; try{ upMsg = JSON.parse(upTxt).message || upTxt; }catch(e){}
+      toast('❌ Chưa lưu được danh mục thuốc: '+String(upMsg).slice(0,140),'var(--danger)');
+    }
   }
 }
 
@@ -5696,42 +5713,15 @@ async function _saveSettingsDiff(key, ram){
   var d = _blobDiff(key, ram);
   if(!d.n) return true;
   var hdJ = Object.assign({}, _supaHdr, {'Content-Type':'application/json'});
-  // 1) RPC nguyên tử
-  if(_SETTINGS_MERGE_RPC !== false){
-    try{
-      var rr = await fetch(SUPA_URL+'/rest/v1/rpc/settings_merge', {method:'POST', headers:hdJ,
-        body: JSON.stringify({p_key:key, p_set:d.set, p_del:d.del})});
-      if(rr.ok){ _SETTINGS_MERGE_RPC = true; _snapBlob(key, ram); return true; }
-      if(rr.status === 404) _SETTINGS_MERGE_RPC = false;
-      else { var t0 = await rr.text(); if(/PGRST202|settings_merge/.test(t0)) _SETTINGS_MERGE_RPC = false; }
-    }catch(e){ /* rơi xuống cách 2 */ }
-  }
-  // 2) Đọc-gộp-ghi + kiểm tra lại
-  for(var attempt=0; attempt<3; attempt++){
-    var gr = await fetch(SUPA_URL+'/rest/v1/settings?key=eq.'+encodeURIComponent(key)+'&select=value', {headers:_supaHdr, cache:'no-store'});
-    if(!gr.ok) throw new Error('HTTP '+gr.status+' khi đọc '+key);
-    var gv = await gr.json();
-    var exists = !!gv.length;
-    var cloud = (exists && gv[0].value && typeof gv[0].value==='object') ? gv[0].value : {};
-    var merged = Object.assign({}, cloud);
-    d.del.forEach(function(k){ delete merged[k]; });
-    Object.keys(d.set).forEach(function(k){ merged[k] = d.set[k]; });
-    var wr = exists
-      ? await fetch(SUPA_URL+'/rest/v1/settings?key=eq.'+encodeURIComponent(key), {method:'PATCH',
-          headers:Object.assign({}, hdJ, {'Prefer':'return=minimal'}), body:JSON.stringify({value:merged})})
-      : await fetch(SUPA_URL+'/rest/v1/settings', {method:'POST',
-          headers:Object.assign({}, hdJ, {'Prefer':'resolution=merge-duplicates,return=minimal'}), body:JSON.stringify([{key:key, value:merged}])});
-    if(!wr.ok){ var et = await wr.text(); throw new Error('HTTP '+wr.status+': '+et.slice(0,120)); }
-    // kiểm tra: phần của mình đã nằm trên cloud chưa (có thể bị người khác ghi đè đúng lúc)
-    var vr = await fetch(SUPA_URL+'/rest/v1/settings?key=eq.'+encodeURIComponent(key)+'&select=value', {headers:_supaHdr, cache:'no-store'});
-    var vv = vr.ok ? await vr.json() : [];
-    var now = (vv.length && vv[0].value) ? vv[0].value : {};
-    var ok = Object.keys(d.set).every(function(k){ return JSON.stringify(now[k]) === JSON.stringify(d.set[k]); })
-          && d.del.every(function(k){ return !(k in now); });
-    if(ok){ _snapBlob(key, ram); return true; }
-    await new Promise(function(res){ setTimeout(res, 300 + Math.random()*700); });
-  }
-  throw new Error('Xung đột ghi '+key+' — đã thử 3 lần');
+  // Chỉ dùng RPC nguyên tử settings_merge (máy chủ kiểm tra quyền theo phạm vi — sql/15).
+  // Không còn đường lùi đọc–gộp–ghi nhiều bước (BIZ-05).
+  var rr = await fetch(SUPA_URL+'/rest/v1/rpc/settings_merge', {method:'POST', headers:hdJ,
+    body: JSON.stringify({p_key:key, p_set:d.set, p_del:d.del})});
+  if(rr.ok){ _SETTINGS_MERGE_RPC = true; _snapBlob(key, ram); return true; }
+  var t0 = ''; try{ t0 = await rr.text(); }catch(e){}
+  var m0 = t0; try{ m0 = JSON.parse(t0).message || t0; }catch(e){}
+  if(rr.status === 404 || /PGRST202/.test(t0)) throw new Error('Máy chủ chưa cập nhật (thiếu settings_merge) — báo quản trị viên');
+  throw new Error(String(m0).slice(0,200));
 }
 
 // Lưu deletedRows lên settings cloud — chỉ phần chênh, không đè dòng-đã-xoá của đơn vị khác
@@ -7072,15 +7062,7 @@ function _updateCatalogLockUI(){
 }
 
 function clearAllCatalog(){
-  if(!isAdmin()){toast('Chỉ Admin mới xóa được danh mục!','var(--danger)');return;}
-  if(!confirm('⚠ Xóa TOÀN BỘ danh mục thuốc?\n\nHành động này không thể hoàn tác!'))return;
-  catalogData=[];
-  renderCatalog();
-  fillDrugSelects();
-  saveLocalCache();
-  // Đồng bộ catalog rỗng lên Supabase
-  if(_supaOnline) _saveSupaCatalog().catch(function(){});
-  toast('Đã xóa toàn bộ danh mục thuốc','var(--danger)');
+  toast('Chức năng xoá hàng loạt đã tắt: trước đây nó chỉ xoá trên màn hình, không xoá trên hệ thống. Xoá từng dòng bằng nút Xoá của dòng đó.','var(--warning)');
 }
 
 // Smart input hạn dùng mm/yyyy
@@ -7649,55 +7631,96 @@ async function _rpcListAccounts(){
   });
 }
 
-// Thông tin xác thực của người đang đăng nhập (RAM, không lưu đĩa)
-var _authUser = null, _authPass = null;
-function _authArgs(){ return { p_actor: _authUser||'', p_actor_pass: _authPass||'' }; }
+// Thông tin xác thực của người đang đăng nhập (RAM, không lưu đĩa).
+// _authPass LUÔN rỗng: app KHÔNG giữ mật khẩu sau khi đăng nhập (SEC-05). Các hàm quản trị trên máy chủ
+// nhận p_actor_pass = '' và xác thực bằng phiên x-app-session của chính p_actor (sql/16).
+var _authUser = null, _authPass = '';
+function _authArgs(){ return { p_actor: _authUser||'', p_actor_pass: '' }; }
 
-// ── PHIÊN MÁY CHỦ (SQL 02_bao_mat_ghi_va_cascade.sql) ─────────────────────
-// Sau khi đăng nhập: xin token phiên → lớp fetch gắn header x-app-session vào mọi request.
-// Máy chủ chặn mọi lệnh ghi không có phiên hợp lệ. Chưa chạy SQL → _SEC_V2=false, app chạy như cũ.
-window.__appSess = null;
-var _SEC_V2 = false;          // true = CSDL đã có phiên + khoá chống ghi đè + cascade máy chủ
-var _secRenewTimer = null, _secRenewP = null;
-async function _secStartSession(user, pass){
-  try{
-    var rows = await _rpc('create_session', { p_user:user, p_pass:pass });
-    var tok = rows && rows[0] && rows[0].o_token;
-    if(!tok){ window.__appSess = null; _SEC_V2 = false; return false; }
-    // Thử 1 request có header riêng: nếu máy chủ/trình duyệt chặn (CORS) thì báo, không bật.
-    try{
-      await window.__sbNativeFetch(SUPA_URL+'/rest/v1/units?select=id&limit=1',
-        { headers: Object.assign({}, _supaHdr, {'x-app-session': tok}) });
-    }catch(eP){
-      console.warn('[bảo mật] Không gửi được header x-app-session:', eP);
-      try{ toast('⚠ Không bật được phiên bảo mật (header bị chặn) — báo quản trị viên.','var(--warning)'); }catch(_e){}
-      window.__appSess = null; _SEC_V2 = false; return false;
-    }
-    window.__appSess = tok; _SEC_V2 = true;
-    clearInterval(_secRenewTimer);
-    _secRenewTimer = setInterval(function(){ window._secRenew(); }, 4*3600*1000);   // phiên 12h, gia hạn mỗi 4h
-    return true;
-  }catch(e){
-    var m = String(e && e.message || '');
-    if(e && (e.status === 404 || m.indexOf('PGRST202') >= 0 || m.indexOf('create_session') >= 0)){
-      console.info('[bảo mật] CSDL chưa chạy 02_bao_mat_ghi_va_cascade.sql — dùng chế độ cũ.');
-    } else {
-      console.warn('[bảo mật] Tạo phiên lỗi:', e);
-    }
-    window.__appSess = null; _SEC_V2 = false;
-    return false;
-  }
+// Hộp thoại nhập mật khẩu (thay window.prompt — không hiện mật khẩu dạng chữ rõ, dùng được trên điện thoại)
+function _askPassword(title, label, opts){
+  opts = opts || {};
+  return new Promise(function(resolve){
+    var old = document.getElementById('_pw_modal'); if(old) old.remove();
+    var ov = document.createElement('div'); ov.id = '_pw_modal'; ov.className = 'app-popup';
+    ov.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:1000000;display:flex;align-items:center;justify-content:center;padding:16px';
+    var box = document.createElement('div');
+    box.style.cssText = 'background:#fff;border-radius:14px;max-width:380px;width:100%;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.3)';
+    var h = document.createElement('div'); h.style.cssText = 'font-weight:700;font-size:15px;color:#1e293b;margin-bottom:6px'; h.textContent = title || 'Nhập mật khẩu';
+    var l = document.createElement('div'); l.style.cssText = 'font-size:13px;color:#475569;margin-bottom:10px;white-space:pre-line'; l.textContent = label || '';
+    var inp = document.createElement('input'); inp.type = 'password'; inp.autocomplete = opts.autocomplete || 'current-password';
+    inp.style.cssText = 'width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cbd5e0;border-radius:8px;font-size:15px';
+    var err = document.createElement('div'); err.style.cssText = 'color:#c0392b;font-size:12px;min-height:16px;margin-top:6px';
+    var row = document.createElement('div'); row.style.cssText = 'display:flex;gap:10px;justify-content:flex-end;margin-top:10px';
+    var bC = document.createElement('button'); bC.type = 'button'; bC.textContent = 'Huỷ';
+    bC.style.cssText = 'padding:10px 16px;border:1px solid #cbd5e0;background:#fff;border-radius:18px;cursor:pointer;font-size:14px';
+    var bO = document.createElement('button'); bO.type = 'button'; bO.textContent = opts.okText || 'Xác nhận';
+    bO.style.cssText = 'padding:10px 18px;border:none;background:#1a5276;color:#fff;border-radius:18px;cursor:pointer;font-size:14px;font-weight:600';
+    function done(v){ ov.remove(); resolve(v); }
+    bC.onclick = function(){ done(null); };
+    bO.onclick = function(){
+      var v = inp.value;
+      if(opts.minLen && v.length < opts.minLen){ err.textContent = 'Tối thiểu ' + opts.minLen + ' ký tự'; inp.focus(); return; }
+      if(!v){ err.textContent = 'Chưa nhập mật khẩu'; inp.focus(); return; }
+      done(v);
+    };
+    inp.addEventListener('keydown', function(e){ if(e.key === 'Enter') bO.click(); else if(e.key === 'Escape') bC.click(); });
+    row.appendChild(bC); row.appendChild(bO);
+    box.appendChild(h); box.appendChild(l); box.appendChild(inp); box.appendChild(err); box.appendChild(row);
+    ov.appendChild(box); document.body.appendChild(ov);
+    setTimeout(function(){ inp.focus(); }, 30);
+  });
 }
+
+// ── PHIÊN MÁY CHỦ (sql/02 + sql/16) ───────────────────────────────────────
+// Đăng nhập qua RPC app_login → mã phiên; lớp fetch gắn header x-app-session vào mọi request.
+// Máy chủ chặn mọi lệnh ĐỌC/GHI dữ liệu nghiệp vụ không có phiên hợp lệ (sql/15).
+window.__appSess = null;
+var _SEC_V2 = false;          // true = đang có phiên máy chủ
+var _secRenewTimer = null, _secRenewP = null;
+function _secSetSession(tok){
+  window.__appSess = tok || null; _SEC_V2 = !!tok;
+  try{ window.__sbClearCache && window.__sbClearCache(); }catch(e){}
+  clearInterval(_secRenewTimer); _secRenewTimer = null;
+  if(tok) _secRenewTimer = setInterval(function(){ window._secRenew(); }, 2*3600*1000);   // phiên 12h, gia hạn mỗi 2h
+}
+// Đăng nhập (trả về object: result = ok | bad | locked_temp)
+async function _secLogin(user, pass){
+  return await _rpc('app_login', { p_user:user, p_pass:pass });
+}
+// Gia hạn phiên bằng mã phiên; phiên đã hết hạn → hỏi lại mật khẩu (giữ nguyên dữ liệu đang nhập trên màn hình)
 window._secRenew = function(){
-  if(!_authUser || !_authPass) return Promise.resolve(false);
   if(_secRenewP) return _secRenewP;
-  _secRenewP = _secStartSession(_authUser, _authPass).finally(function(){ _secRenewP = null; });
+  _secRenewP = (async function(){
+    var tok = window.__appSess;
+    if(tok){
+      try{
+        var r = await _rpc('refresh_session', { p_token: tok });
+        if(r && r.result === 'ok') return true;
+      }catch(e){ console.warn('[phiên] gia hạn lỗi', e); return false; }
+    }
+    if(!_authUser) return false;
+    for(var i = 0; i < 3; i++){
+      var pw = await _askPassword('Phiên đăng nhập đã hết hạn',
+        'Nhập lại mật khẩu của "' + _authUser + '" để tiếp tục.\nSố liệu đang nhập trên màn hình được giữ nguyên.', {okText:'Đăng nhập lại'});
+      if(pw === null) break;
+      try{
+        var res = await _secLogin(_authUser, pw);
+        pw = null;
+        if(res && res.result === 'ok'){ _secSetSession(res.token); return true; }
+        if(res && res.result === 'locked_temp'){ toast('⛔ Tài khoản tạm khoá do nhập sai nhiều lần — thử lại sau '+Math.ceil((res.retry_after_sec||900)/60)+' phút','var(--danger)'); break; }
+        toast('Sai mật khẩu', 'var(--danger)');
+      }catch(e){ toast('Không kết nối được máy chủ: '+String(e.message||e).slice(0,80),'var(--danger)'); break; }
+    }
+    _secSetSession(null);
+    toast('Chưa đăng nhập lại — các thay đổi chưa lưu lên hệ thống. Đăng xuất rồi đăng nhập để tiếp tục.','var(--danger)');
+    return false;
+  })().finally(function(){ _secRenewP = null; });
   return _secRenewP;
 };
 function _secEndSession(){
   var tok = window.__appSess;
-  window.__appSess = null; _SEC_V2 = false;
-  clearInterval(_secRenewTimer); _secRenewTimer = null;
+  _secSetSession(null);
   if(tok){ try{ _rpc('end_session', { p_token: tok }).catch(function(){}); }catch(_e){} }
 }
 
@@ -7747,18 +7770,27 @@ function doLogin(){
   var _btnLogin = document.querySelector('#login-screen .btn-login');
   if(_btnLogin) _btnLogin.disabled = true;
 
-  _rpc('verify_login', { p_user: unitVal, p_pass: pass }).then(function(rows){
+  _secLogin(unitVal, pass).then(function(res){
     if(_btnLogin) _btnLogin.disabled = false;
     _RPC_AUTH_OK = true;
+    pass = null;
+    var lp0 = document.getElementById('lp');
+    if(lp0) lp0.value = '';
 
-    if(!rows || !rows.length){
-      errEl.textContent = 'Sai tên đăng nhập hoặc mật khẩu!'; errEl.style.display = 'block';
-      var lp0 = document.getElementById('lp'); if(lp0){ lp0.value=''; lp0.focus(); }
+    if(!res || res.result !== 'ok'){
+      if(res && res.result === 'locked_temp'){
+        errEl.textContent = 'Tài khoản tạm khoá do nhập sai nhiều lần. Thử lại sau khoảng '
+          + Math.ceil((res.retry_after_sec || 900) / 60) + ' phút hoặc liên hệ quản trị viên.';
+      } else {
+        errEl.textContent = 'Sai tên đăng nhập hoặc mật khẩu!'
+          + ((res && typeof res.remaining === 'number' && res.remaining <= 3) ? ' (còn ' + res.remaining + ' lần thử trước khi bị tạm khoá)' : '');
+      }
+      errEl.style.display = 'block';
+      if(lp0) lp0.focus();
       return;
     }
-    var r0 = rows[0];
+    var r0 = res;
     // Chuẩn hoá role: schema mới dùng 'don_vi'; code hiện tại dùng 'donvi'.
-    // (Phần 2 sẽ chuyển hẳn phân quyền sang cây tổ chức theo path.)
     var _role = r0.role || 'don_vi';
     if(_role === 'don_vi') _role = 'donvi';
     var acc = {
@@ -7770,11 +7802,14 @@ function doLogin(){
     if(r0.display_unit) acc.displayUnit = r0.display_unit;
     if(acc.unit) acc.unit = String(acc.unit).replace(/\u00A0/g,' ').replace(/\s+/g,' ').trim();
 
-    // Giữ thông tin xác thực trong RAM (chỉ phiên này) để tái xác thực thao tác quản trị
-    _authUser = acc.user; _authPass = pass;
-    // xin phiên máy chủ (không chặn giao diện). SQL 07: list_accounts cần phiên → có phiên rồi mới
-    // tải lại danh sách tài khoản (lần tải lúc mở trang, chưa đăng nhập, sẽ bị máy chủ từ chối).
-    _secStartSession(acc.user, pass).then(function(ok){ if(ok){ try{ _loadAccountsFromCloud(); }catch(e){} } });
+    // Không giữ mật khẩu: các thao tác quản trị xác thực bằng phiên máy chủ (sql/16)
+    _authUser = acc.user; _authPass = '';
+    _secSetSession(r0.token);
+    // Dữ liệu đọc trước khi đăng nhập bị máy chủ chặn (sql/15) → nạp lại sau khi có phiên
+    try{ _loadAccountsFromCloud(); }catch(e){}
+    try{ _loadUnitsTree(); }catch(e){}
+    try{ loadCapPhat(); }catch(e){}
+    try{ _loadThresholdFromCloud(); }catch(e){}
 
     // Đồng bộ vào ACCOUNTS (không có mật khẩu) để phần còn lại của app dùng
     var _ix = ACCOUNTS.findIndex(function(a){ return a.user === acc.user; });
@@ -7796,10 +7831,10 @@ function doLogin(){
   }).catch(function(e){
     if(_btnLogin) _btnLogin.disabled = false;
     var _msg = String(e && e.message || '');
-    if(e && (e.status === 404 || _msg.indexOf('verify_login') >= 0 || _msg.indexOf('PGRST202') >= 0)){
+    if(e && (e.status === 404 || _msg.indexOf('app_login') >= 0 || _msg.indexOf('PGRST202') >= 0)){
       _RPC_AUTH_OK = false;
-      errEl.innerHTML = '⚠ <b>Chưa bật xác thực bảo mật.</b><br>'
-        + '<span style="font-size:11px">Cần chạy file <b>01_schema_da_tinh.sql</b> trong Supabase → SQL Editor.</span>';
+      errEl.innerHTML = '⚠ <b>Máy chủ chưa được cập nhật bảo mật.</b><br>'
+        + '<span style="font-size:11px">Quản trị viên cần chạy các file <b>sql/15 → sql/17</b> trong Supabase → SQL Editor.</span>';
     } else {
       errEl.textContent = 'Lỗi kết nối máy chủ: ' + _msg.slice(0,90);
     }
@@ -7970,7 +8005,7 @@ function doLogout(){
   lockedPeriods = {};
   noUsagePeriods = {}; deletedRows = {}; _BLOB_BASE = {};   // không mang trạng thái tài khoản trước sang tài khoản sau
   _secEndSession();                                           // huỷ phiên máy chủ
-  _authUser = null; _authPass = null;                         // xoá mật khẩu khỏi RAM khi đăng xuất
+  _authUser = null; _authPass = '';
   window._treeReloadDone = false; _printTransfers = []; _printTransfersPeriod = '';
   try{ clearInterval(_autoRefreshTimer); clearInterval(_notifTimer); clearTimeout(window._autoRefreshJitterT); clearTimeout(window._notifJitterT); }catch(_e){}
   document.getElementById('app').style.display='none';
@@ -8388,22 +8423,28 @@ function _acctOnline(){
   }
   return true;
 }
-function resetPass(i){
+async function resetPass(i){
   if(!_acctOnline()) return;
   if(!isAdmin()){toast('Chỉ Admin mới đặt lại mật khẩu!','var(--danger)');return;}
-  var np=prompt('Mật khẩu mới cho "'+ACCOUNTS[i].name+'":','');
-  if(np===null) return;
-  np=np.trim();
-  if(!np){toast('Mật khẩu không được để trống!','var(--danger)');return;}
-  if(np.length<1){toast('Mật khẩu không được để trống!','var(--danger)');return;}
-  // Đổi mật khẩu qua RPC — mật khẩu được băm phía máy chủ, không lưu ở client
-  var _tgt = ACCOUNTS[i];
-  _rpc('change_password', Object.assign(_authArgs(), { p_target: _tgt.user, p_new_pass: np }))
-    .then(function(res){
-      if(res !== 'OK'){ toast('✕ '+_rpcErrMsg(res), 'var(--danger)'); return; }
+  var _tgt = ACCOUNTS[i]; if(!_tgt) return;
+  var self = (_tgt.user === _authUser);
+  var np = await _askPassword('Đặt lại mật khẩu', 'Mật khẩu mới cho "'+(_tgt.name||_tgt.user)+'" (tối thiểu 8 ký tự)', {minLen:8, autocomplete:'new-password', okText:'Lưu'});
+  if(np === null) return;
+  var cur = null;
+  if(self){
+    cur = await _askPassword('Xác nhận đổi mật khẩu', 'Nhập mật khẩu HIỆN TẠI của bạn');
+    if(cur === null) return;
+  }
+  // Mật khẩu được băm phía máy chủ, không lưu ở client
+  var req = self
+    ? _rpc('change_password', { p_actor:_authUser, p_actor_pass:cur, p_new_pass:np })
+    : _rpc('upsert_account', { p_actor:_authUser, p_actor_pass:'', p_user:_tgt.user, p_name:_tgt.name||_tgt.user,
+        p_unit_id:_tgt.unitId||null, p_role:(_tgt.role==='donvi' ? 'don_vi' : (_tgt.role||'don_vi')), p_new_pass:np,
+        p_email:_tgt.email||'', p_phone:_tgt.phone||'', p_status:_tgt.status||'active' });
+  np = null; cur = null;
+  req.then(function(res){
+      if(res !== 'OK'){ toast('✕ '+(res==='ERR_AUTH' && self ? 'Mật khẩu hiện tại không đúng' : _rpcErrMsg(res)), 'var(--danger)'); return; }
       toast('✓ Đã đặt lại mật khẩu cho "'+(_tgt.name||_tgt.user)+'" — có hiệu lực ngay','var(--success)');
-      // Nếu admin tự đổi mật khẩu của chính mình → cập nhật thông tin phiên
-      if(_tgt.user === _authUser) _authPass = np;
     })
     .catch(function(e){ toast('✕ Lỗi máy chủ: '+String(e.message).slice(0,80),'var(--danger)'); });
 }
@@ -8635,7 +8676,6 @@ async function saveSelfAccount(){
   }
 
   // Máy chủ đã ghi xong → mới cập nhật RAM từ danh sách mới
-  if(newPass && a.user === _authUser) _authPass = newPass;   // giữ phiên hợp lệ
   await _loadAccountsFromCloud();
 
   var _me = ACCOUNTS.find(function(x){ return x.user === a.user; });
@@ -8718,7 +8758,6 @@ function saveRole(){
     p_new_pass: newPass || ''          // rỗng = giữ mật khẩu cũ
   })).then(function(res){
     if(res !== 'OK'){ toast('✕ '+_rpcErrMsg(res), 'var(--danger)'); return; }
-    if(newPass && target.user === _authUser) _authPass = newPass;
     return _loadAccountsFromCloud().then(function(){
       renderAccounts();
       var msg='✓ Đã đổi quyền "'+oldName+'" → '+RLABELS[newRole];
@@ -10210,7 +10249,7 @@ function buildTbl(data, bodyId, prefix){
           var dc2FocusCall = _kho
             ? dc2Fn + '(\'' + prefix + '\',' + rowIdx + ',this)'
             : dc2Fn + '(\'' + prefix + '\',' + rowIdx + ')';
-          return '<input type="number" min="0" value="' + val + '"'
+          return '<input type="number" min="0" step="1" inputmode="numeric" value="' + val + '"'
             + ' data-prefix="' + prefix + '" data-rowidx="' + rowIdx + '" data-fld="' + field + '"'
             + ' style="width:62px;max-width:72px;box-sizing:border-box;padding:5px 4px;border:1px solid '+dc2Color+';border-radius:5px;text-align:center;font-size:13px;background:'+dc2Bg+';cursor:pointer"'
             + ' onchange="' + onch + '"' + ' oninput="' + onch + '"'
@@ -10221,7 +10260,7 @@ function buildTbl(data, bodyId, prefix){
         // dc3: BVPH = Tỉnh khác (gõ text tỉnh, chỉ tính xuất)
         if(field === 'x3'){
           var onch3 = 'updField(\'' + prefix + '\',' + rowIdx + ',\'' + field + '\',this.value)';
-          return '<input type="number" min="0" value="' + val + '"'
+          return '<input type="number" min="0" step="1" inputmode="numeric" value="' + val + '"'
             + ' data-prefix="' + prefix + '" data-rowidx="' + rowIdx + '" data-fld="' + field + '"'
             + ' style="width:62px;max-width:72px;box-sizing:border-box;padding:5px 4px;border:1px solid #8e44ad;border-radius:18px;text-align:center;font-size:13px;background:#f9f0ff;cursor:pointer"'
             + ' onchange="' + onch3 + '"' + ' oninput="' + onch3 + '"'
@@ -10231,7 +10270,7 @@ function buildTbl(data, bodyId, prefix){
         }
         var onInp = 'updFieldLive(\'' + prefix + '\',' + rowIdx + ',\'' + field + '\',this.value)';
         var onCh  = 'updField(\'' + prefix + '\',' + rowIdx + ',\'' + field + '\',this.value)';
-        return '<input type="number" min="0" value="' + val + '"'
+        return '<input type="number" min="0" step="1" inputmode="numeric" value="' + val + '"'
           + ' data-prefix="' + prefix + '" data-rowidx="' + rowIdx + '" data-fld="' + field + '"'
           + ' style="width:62px;max-width:72px;box-sizing:border-box;padding:5px 4px;border:1px solid #cbd5e0;border-radius:5px;text-align:center;font-size:13px"'
           + ' oninput="' + onInp + '"'
@@ -11985,6 +12024,15 @@ function getFilteredBC(){
   return _sortByDrugLot(rows);
 }
 
+// Ô số liệu tồn / nhập / xuất: CHỈ nhận số nguyên ≥ 0 (BIZ-09). Trả null nếu không hợp lệ.
+// (Bản cũ dùng parseInt → "2.5" bị lưu thành 2, "-3" thành 0 mà không báo.)
+function _parseQtyInt(val){
+  var t = String(val == null ? '' : val).trim();
+  if(t === '') return 0;
+  if(!/^\d+$/.test(t)) return null;
+  var v = Number(t);
+  return (isFinite(v) && v <= 1e9) ? v : null;
+}
 // Cập nhật LIVE khi đang gõ (oninput): chỉ ghi giá trị vào model,
 // KHÔNG render lại bảng (giữ con trỏ trong ô). Việc render + lưu để onchange xử lý.
 function updFieldLive(prefix, rowIdx, field, val){
@@ -11994,7 +12042,8 @@ function updFieldLive(prefix, rowIdx, field, val){
     var _gI = getReal(prefix, rowIdx);
     if(_gI >= 0 && _openHardLocked(_gA[_gI], prefix==='bvph')) return;
   }
-  var v = Math.max(0, parseInt(val)||0);
+  var v = _parseQtyInt(val);
+  if(v === null) return;   // chưa hợp lệ → để onchange báo lỗi, không ghi vào dữ liệu
   var realIdx = -1;
   if(prefix === 'bvph'){
     var bvphF = _khoList();
@@ -12019,7 +12068,12 @@ function updField(prefix, rowIdx, field, val){
   // Số liệu sắp đổi → cột "Đối chiếu" ở bảng Điều chuyển phải tính lại,
   // nếu không nó giữ kết quả cũ tới 60s (thời hạn cache).
   _tqTransferCache = null;
-  var v = Math.max(0, parseInt(val)||0);
+  var v = _parseQtyInt(val);
+  if(v === null){
+    toast('⚠ Chỉ nhập số nguyên ≥ 0 (không nhập số lẻ, số âm). Số vừa gõ CHƯA được lưu.','var(--danger)');
+    if(prefix==='bvph') renderBVPH(); else renderBC();   // trả ô về giá trị cũ
+    return;
+  }
   var realIdx = -1;
   // Tồn đầu khóa cứng khi kỳ trước đã chốt — chặn ở TẦNG HÀM (mọi ngõ đều qua đây)
   if(field === 't0'){
@@ -12065,9 +12119,11 @@ function updField(prefix, rowIdx, field, val){
     var calc = calcRow(testRow);
     var maxOut = (testRow.t0||0) + calc.nTong;
     if(calc.xTong > maxOut){
-      var allowed = Math.max(0, v - (calc.xTong - maxOut));
-      toast('⚠ Số xuất vượt tồn! Tối đa: '+(maxOut - (calc.xTong - v)).toLocaleString()+' viên. Đã điều chỉnh.','orange');
-      v = Math.max(0, allowed);
+      // Không tự sửa thành "số tối đa" (dễ ghi đè số sai lên số đúng khi lỗi thật nằm ở tồn đầu / nhập) — BIZ-09
+      toast('⚠ Số xuất vượt tồn! Tối đa còn xuất được: '+Math.max(0, maxOut - (calc.xTong - v)).toLocaleString('vi-VN')
+        +' viên. Kiểm tra lại tồn đầu / số nhập. Số vừa gõ CHƯA được lưu.','var(--danger)');
+      if(prefix==='bvph') renderBVPH(); else renderBC();
+      return;
     }
   }
 
@@ -12115,31 +12171,6 @@ function delR(prefix, rowIdx){
       + '</div></div>';
   }
   _confirmModal('Xóa dòng này?', _delMsg, async function(){
-    // Lô đang có phiếu điều chuyển (chờ nhận / đã nhận) trong kỳ → KHÔNG cho xóa dòng:
-    // xóa dòng nhưng phiếu còn → bảng đối chiếu điều chuyển lệch vĩnh viễn. Huỷ phiếu trước.
-    if(_supaOnline){
-      try{
-        var _cu = _rowUid(target), _cp = target.bcMonth || _currentPeriodKey();
-        if(_cu){
-          var _tr = await fetch(SUPA_URL+'/rest/v1/transfers?drug=eq.'+encodeURIComponent(target.drug)
-            +'&lot=eq.'+encodeURIComponent(target.lot)
-            +'&status=in.(pending,confirmed)'
-            +'&or=(from_unit_id.eq.'+_cu+',to_unit_id.eq.'+_cu+')'
-            +'&select=id,period,receive_date,exp,type,status', {headers:_supaHdr, cache:'no-store'});
-          var _tl = _tr.ok ? await _tr.json() : [];
-          var _hit = (_tl||[]).filter(function(t){
-            if(_normExp(t.exp||'') !== _normExp(target.exp||'')) return false;
-            var rp = t.receive_date ? (_periodFromDate(t.receive_date, t.period) || t.period) : t.period;
-            var inP = function(per){ return per === _cp || (_isQKey(_cp) && _isMKey(per) && _qOfMonth(per) === _cp); };
-            return inP(t.period) || inP(rp);
-          });
-          if(_hit.length){
-            toast('⛔ Không xóa được: lô này còn '+_hit.length+' phiếu điều chuyển (chờ nhận/đã nhận) trong kỳ. Huỷ phiếu trước rồi xóa dòng.','var(--danger)');
-            return;
-          }
-        }
-      }catch(e){ console.warn('kiểm tra phiếu trước khi xóa dòng', e); }
-    }
     // Dùng unit_id THẬT của dòng. Bản cũ gửi 'bvph' cho bảng kho riêng → ở bản đa tỉnh 'bvph'
     // được dịch thành KHO TỈNH đầu mối → đơn vị cơ sở bấm Xóa lại XÓA NHẦM dòng của tỉnh.
     var _delUid = _rowUid(target);
@@ -12148,40 +12179,32 @@ function delR(prefix, rowIdx){
     var _delPeriod = target.bcMonth || _currentPeriodKey();
     var _delLot = target.lot, _delExp = target.exp||'', _delDrugName = target.drug, _delPL = _rowPL(target);
     if(!_delUid || !canWriteUnit(_delUid)){ toast('Bạn không có quyền xóa dòng của đơn vị này!','var(--danger)'); return; }
-    arr.splice(realIdx, 1);
+    if(!_supaOnline){ toast('⚠ Đang offline — không thể xóa. Kết nối lại rồi thử.','var(--danger)'); return; }
+    // Máy chủ kiểm tra quyền + kỳ đã chốt + phiếu điều chuyển còn hiệu lực rồi xoá TRỌN 1 GIAO DỊCH
+    // (sql/17 report_row_delete). Có lỗi → không xoá gì, màn hình giữ nguyên (BIZ-11).
+    try{
+      await _rpc('report_row_delete', { p_unit:_delUid, p_period:_delPeriod, p_phan_loai:_delPL||'',
+        p_drug:_delDrugName, p_lot:_delLot, p_exp:_delExp });
+    }catch(e){
+      var _m = String(e && e.message || e); try{ _m = JSON.parse(_m).message || _m; }catch(_e){}
+      if(_m.indexOf('ERR_HAS_TRANSFER') >= 0) toast('⛔ Không xóa được: ' + _m.replace(/^ERR_HAS_TRANSFER:\s*/, ''), 'var(--danger)');
+      else if(_m.indexOf('ERR_LOCKED') >= 0) toast('🔒 ' + _m.replace(/^ERR_LOCKED:\s*/, ''), 'var(--danger)');
+      else toast('✕ Chưa xóa được dòng: ' + _m.slice(0,160), 'var(--danger)');
+      return;
+    }
+    var _ri = arr.indexOf(target);
+    if(_ri >= 0) arr.splice(_ri, 1);
     // GHI NHỚ dòng đã xóa → rollover/cascade sẽ KHÔNG tự tạo lại dòng tồn 0 này nữa
     deletedRows[_delRowKey(_delPeriod, _delUnit, _delDrugName, _delLot, _delExp)] = true;
     _saveDeletedRowsToCloud();
     if(prefix==='bvph') renderBVPH(); else renderBC();
     saveLocalCache();
-    // XÓA TRỰC TIẾP dòng này trên cloud (chỉ khi người dùng chủ động bấm Xóa)
-    _deleteRowFromCloud(_delPeriod, _delUid, _delDrugName, _delLot, _delExp, _delPL);
     _syncPeriodToCloud();
     _logReportActivity('report_delete', (prefix==='bvph'?BVPH:(target.unit||'')), _delDrug);
     toast('Đã xóa dòng', 'var(--danger)');
   });
 }
 
-// Xóa đúng 1 dòng báo cáo trên Supabase (theo period+unit+drug+lot+exp)
-async function _deleteRowFromCloud(period, unit, drug, lot, exp, phanLoai){
-  if(!_supaOnline) return;
-  try{
-    var _uidDel = _isUuid(unit) ? unit : _uid(unit);
-    if(!_uidDel){ toast('⚠ Không xác định được đơn vị của dòng cần xóa — chưa xóa trên cloud','orange'); return; }
-    var url = SUPA_URL+'/rest/v1/reports?period=eq.'+encodeURIComponent(period)
-      +'&unit_id=eq.'+encodeURIComponent(_uidDel)
-      +(phanLoai ? '&phan_loai=eq.'+encodeURIComponent(phanLoai) : '')
-      +'&drug=eq.'+encodeURIComponent(drug)
-      +'&lot=eq.'+encodeURIComponent(lot)
-      +'&exp=eq.'+encodeURIComponent(exp||'');
-    var r = await fetch(url, {method:'DELETE', headers:_supaHdr});
-    if(!r.ok){
-      var e = await r.text();
-      console.warn('Xóa dòng cloud lỗi:', r.status, e);
-      toast('⚠ Đã xóa khỏi màn hình nhưng xóa cloud chưa chắc thành công ('+r.status+')','orange');
-    }
-  }catch(e){ console.warn('deleteRow cloud error', e); }
-}
 function editR(prefix, rowIdx){
   if(reportLocked){toast('Báo cáo đã lưu! Bấm "Mở lại để sửa" trước.','var(--danger)');return;}
   var arr = prefix==='bvph' ? bvphData : bcData;
@@ -14301,7 +14324,7 @@ function _scheduleCascadeQ(periodKey, unitIds){
     var startKey = _cascadeQPending, units = _cascadeQUnits;
     _cascadeQPending = null; _cascadeQUnits = null;
     var ids = (units && units !== '*') ? Object.keys(units) : null;
-    if(startKey) _cascadeOpeningStockClient(startKey, ids).catch(function(e){ console.warn('cascade quý lỗi', e); });
+    if(startKey) _cascadeOpeningStock(startKey, ids).catch(function(e){ console.warn('cascade quý lỗi', e); });   // máy chủ lan cả kỳ quý (sql/11)
   }, 1200);
 }
 function _scheduleCascade(periodKey, unitIds){
@@ -14323,14 +14346,13 @@ function _scheduleCascade(periodKey, unitIds){
   }, 1200);
 }
 
-// Lan tồn đầu: ưu tiên chạy TRÊN MÁY CHỦ (RPC cascade_opening_stock — 1 giao dịch trọn vẹn,
-// tắt trình duyệt giữa chừng không làm đứt chuỗi). CSDL chưa có RPC → chạy kiểu cũ ở trình duyệt.
+// Lan tồn đầu: CHỈ chạy TRÊN MÁY CHỦ (RPC cascade_opening_stock — 1 giao dịch trọn vẹn, tắt trình duyệt
+// giữa chừng không làm đứt chuỗi). Không còn đường lùi chạy nhiều bước ở trình duyệt (BIZ-05).
 var _CASCADE_RPC_OFF = false;
 var _CASCADE_Q_OFF = false;   // true = máy chủ chưa hỗ trợ lan tồn đầu kỳ quý (chưa chạy SQL 11)
 async function _cascadeOpeningStock(startPeriodKey, unitIds){
   if(!startPeriodKey || !_supaOnline) return 0;
-  if(_isQKey(startPeriodKey) && _CASCADE_Q_OFF) return _cascadeOpeningStockClient(startPeriodKey, unitIds);   // máy chủ chưa chạy SQL 11
-  if(!_SEC_V2 || _CASCADE_RPC_OFF) return _cascadeOpeningStockClient(startPeriodKey, unitIds);
+  if(!_SEC_V2) return 0;   // chưa có phiên máy chủ → không ghi gì
   if(_cascadeRunning){ _scheduleCascade(startPeriodKey, unitIds); return 0; }
   _cascadeRunning = true;
   var curViewKey = (typeof _currentPeriodKey==='function') ? _currentPeriodKey() : '';
@@ -14344,13 +14366,9 @@ async function _cascadeOpeningStock(startPeriodKey, unitIds){
   }catch(e){
     _cascadeRunning = false;
     var m = String(e && e.message || '');
-    if(e && (e.status === 404 || m.indexOf('PGRST202') >= 0)){
-      _CASCADE_RPC_OFF = true;
-      return _cascadeOpeningStockClient(startPeriodKey, unitIds);
-    }
-    if(_isQKey(startPeriodKey) && m.indexOf('ERR_BAD_PERIOD') >= 0){
-      _CASCADE_Q_OFF = true;
-      return _cascadeOpeningStockClient(startPeriodKey, unitIds);
+    if(e && (e.status === 404 || m.indexOf('PGRST202') >= 0 || (_isQKey(startPeriodKey) && m.indexOf('ERR_BAD_PERIOD') >= 0))){
+      try{ toast('⚠ Máy chủ chưa cập nhật hàm lan tồn đầu (cần sql/11) — tồn đầu các kỳ sau CHƯA được cập nhật. Báo quản trị viên.','var(--danger)'); }catch(_e){}
+      return 0;
     }
     console.warn('[cascade RPC] lỗi:', e);
     try{ toast('⚠ Chưa cập nhật xong tồn đầu các kỳ sau ('+m.slice(0,80)+'). Lần lưu tới sẽ tự thử lại.','var(--warning)'); }catch(e2){}
@@ -14376,6 +14394,7 @@ async function _cascadeOpeningStock(startPeriodKey, unitIds){
 }
 
 // Bản cũ chạy ở trình duyệt (dự phòng khi CSDL chưa chạy SQL 02)
+// (Không còn được gọi từ đợt sửa 12/2026 — lan tồn đầu chỉ chạy trên máy chủ. Giữ tạm để đối chiếu, xoá ở đợt tái cấu trúc.)
 async function _cascadeOpeningStockClient(startPeriodKey, unitIds){
   if(!startPeriodKey || !_supaOnline) return 0;
   if(_cascadeRunning){ _scheduleCascade(startPeriodKey, unitIds); return 0; }
@@ -15829,47 +15848,23 @@ function _applyTransfer(prefix, fromIdx, fromRow, qty, fromUnit, toUnit, txPerio
   }
 }
 
-// Cộng/trừ đúng 1 cột số của một dòng reports trên cloud (đọc theo khóa → PATCH theo id / INSERT nếu chưa có).
-// Trả về giá trị mới. Dùng khi tài khoản cấp trên ghi số cho đơn vị con (Xuất Tổ CL → Tỉnh cấp).
-var _INC_RPC_OFF = false;
+// Cộng/trừ cột Tỉnh cấp (n1) của đơn vị con TRÊN MÁY CHỦ trong 1 câu lệnh (RPC report_add_tinh, sql/11 + sql/17).
+// Không còn đường lùi "đọc rồi ghi" (mất số khi 2 máy thao tác cùng lúc — BIZ-05): máy chủ thiếu hàm → báo lỗi.
 async function _incReportField(periodKey, unitId, src, field, delta){
-  // Cột Tỉnh cấp: gọi hàm máy chủ (cộng trong 1 câu lệnh) — bản đọc-rồi-ghi bên dưới mất số khi 2 máy thao tác cùng lúc.
-  if(field === 'n1' && !_INC_RPC_OFF){
-    var rr = await fetch(SUPA_URL+'/rest/v1/rpc/report_add_tinh', {method:'POST',
-      headers:Object.assign({}, _supaHdr, {'Content-Type':'application/json'}),
-      body:JSON.stringify({p_unit:unitId, p_period:periodKey, p_drug:src.drug, p_lot:src.lot, p_exp:src.exp||'', p_delta:delta})});
-    var rt = ''; try{ rt = await rr.text(); }catch(e){}
-    if(rr.ok){
-      var rv = null; try{ rv = JSON.parse(rt); }catch(e){}
-      if(typeof rv === 'number') return rv;          // máy chủ đã cộng xong — KHÔNG chạy tiếp cách cũ (tránh cộng 2 lần)
-      throw new Error('Máy chủ trả kết quả lạ khi cộng Tỉnh cấp — kiểm tra lại số trước khi thao tác tiếp');
-    }
-    if(rr.status === 404 || /PGRST202|Could not find the function/i.test(rt)) _INC_RPC_OFF = true;   // chưa chạy SQL 11 → dùng cách cũ
-    else { var rm = rt; try{ rm = JSON.parse(rt).message || rt; }catch(e){} throw new Error(String(rm).slice(0,160)); }
+  if(field !== 'n1') throw new Error('Chỉ hỗ trợ cộng/trừ cột Tỉnh cấp');
+  var rr = await fetch(SUPA_URL+'/rest/v1/rpc/report_add_tinh', {method:'POST',
+    headers:Object.assign({}, _supaHdr, {'Content-Type':'application/json'}),
+    body:JSON.stringify({p_unit:unitId, p_period:periodKey, p_drug:src.drug, p_lot:src.lot, p_exp:src.exp||'', p_delta:delta})});
+  var rt = ''; try{ rt = await rr.text(); }catch(e){}
+  if(rr.ok){
+    var rv = null; try{ rv = JSON.parse(rt); }catch(e){}
+    if(typeof rv === 'number') return rv;
+    throw new Error('Máy chủ trả kết quả lạ khi cộng Tỉnh cấp — kiểm tra lại số trước khi thao tác tiếp');
   }
-  var pl = _rowPL(src);
-  var q = SUPA_URL+'/rest/v1/reports?period=eq.'+encodeURIComponent(periodKey)+'&unit_id=eq.'+encodeURIComponent(unitId)
-    +'&phan_loai=eq.'+encodeURIComponent(pl)+'&drug=eq.'+encodeURIComponent(src.drug)+'&lot=eq.'+encodeURIComponent(src.lot)
-    +'&exp=eq.'+encodeURIComponent(src.exp||'')+'&select=id,'+field;
-  var r = await fetch(q, {headers:_supaHdr, cache:'no-store'});
-  if(!r.ok) throw new Error('HTTP '+r.status+' khi đọc dòng đích');
-  var rows = await r.json();
-  var hd = Object.assign({}, _supaHdr, {'Content-Type':'application/json','Prefer':'return=minimal'});
-  if(rows.length){
-    var nv = Math.max(0, (rows[0][field]||0) + delta);
-    var body = {}; body[field] = nv;
-    var pr = await fetch(SUPA_URL+'/rest/v1/reports?id=eq.'+encodeURIComponent(rows[0].id), {method:'PATCH', headers:hd, body:JSON.stringify(body)});
-    if(!pr.ok) throw new Error('HTTP '+pr.status+' khi ghi '+field);
-    return nv;
-  }
-  if(delta <= 0) return 0;
-  var ins = {unit_id:unitId, period:periodKey, phan_loai:pl, period_type:src.periodType||'month', drug:src.drug, lot:src.lot, exp:src.exp||'',
-    t0:0, n1:0, n2:0, n3:0, n4:0, x1:0, x2:0, x3:0, x4:0, locked:false};
-  ins[field] = delta;
-  var ir = await fetch(SUPA_URL+'/rest/v1/reports?on_conflict=unit_id,period,phan_loai,drug,lot,exp', {method:'POST',
-    headers:Object.assign({}, hd, {'Prefer':'resolution=merge-duplicates,return=minimal'}), body:JSON.stringify([ins])});
-  if(!ir.ok) throw new Error('HTTP '+ir.status+' khi tạo dòng');
-  return delta;
+  if(rr.status === 404 || /PGRST202|Could not find the function/i.test(rt))
+    throw new Error('Máy chủ chưa cập nhật (thiếu hàm report_add_tinh) — báo quản trị viên chạy sql/11 và sql/17');
+  var rm = rt; try{ rm = JSON.parse(rt).message || rt; }catch(e){}
+  throw new Error(String(rm).slice(0,200));
 }
 
 function _applyDc3Transfer(prefix, fromIdx, fromRow, qty, fromUnit, toUnit, txPeriod, txDate){
@@ -17014,9 +17009,10 @@ function _fmtPeriodVN(p){
 }
 
 // Gọi hàm giao dịch phiếu điều chuyển trên máy chủ (sql/06_dieu_chuyen_giao_dich.sql).
-// → {ok:true, data} | {missing:true} (chưa chạy SQL 06 → dùng cách cũ) ; lỗi nghiệp vụ → throw.
+// → {ok:true, data}; lỗi nghiệp vụ / thiếu hàm / mất mạng → throw.
+// Không còn trả {missing:true} để quay về cách ghi nhiều bước cũ (BIZ-05): các nhánh cũ phía sau không chạy nữa.
 async function _txRpc(fn, args){
-  if(!_supaOnline) return {missing:true};
+  if(!_supaOnline) throw new Error('Đang offline — chưa thay đổi gì, kết nối lại rồi thử');
   var r;
   try{
     r = await fetch(SUPA_URL+'/rest/v1/rpc/'+fn, {method:'POST',
@@ -17024,9 +17020,10 @@ async function _txRpc(fn, args){
   }catch(e){ throw new Error('Mất kết nối khi gọi máy chủ — chưa thay đổi gì, thử lại'); }
   if(r.ok){ var d = null; try{ d = await r.json(); }catch(e){} return {ok:true, data:d||{}}; }
   var t = ''; try{ t = await r.text(); }catch(e){}
-  if(r.status === 404 || /PGRST202|Could not find the function/i.test(t)) return {missing:true};
+  if(r.status === 404 || /PGRST202|Could not find the function/i.test(t))
+    throw new Error('Máy chủ chưa cập nhật (thiếu hàm '+fn+') — báo quản trị viên chạy sql/06, sql/11, sql/17. Chưa thay đổi gì.');
   var m = t; try{ m = JSON.parse(t).message || t; }catch(e){}
-  throw new Error(String(m).slice(0,160));
+  throw new Error(String(m).slice(0,200));
 }
 
 // Tên đơn vị ghi vào phiếu: tên cũ BVPH ("Bệnh viện Phổi Hải Phòng") / 'bvph' là TÊN GIỮ CHỖ của
@@ -17403,27 +17400,12 @@ async function _loadPrintLog(){
 async function _savePrintLogEntry(key, entry){
   var hdJ = Object.assign({}, _supaHdr, {'Content-Type':'application/json'});
   var set = {}; set[key] = entry;
-  // 1) RPC gộp nguyên tử (sql/07, 09)
-  if(_SETTINGS_MERGE_RPC !== false){
-    try{
-      var rr = await fetch(SUPA_URL+'/rest/v1/rpc/settings_merge',{method:'POST',headers:hdJ,
-        body:JSON.stringify({p_key:'printLog', p_set:set, p_del:[]})});
-      if(rr.ok){ _SETTINGS_MERGE_RPC = true; return true; }
-      if(rr.status === 404) _SETTINGS_MERGE_RPC = false;
-    }catch(e){}
-  }
-  // 2) Đọc-gộp-ghi
+  // RPC gộp nguyên tử (sql/07, 09, 15) — không còn đường lùi đọc–gộp–ghi (BIZ-05)
   try{
-    var cur = await _loadPrintLog();
-    if(cur===null) return false;
-    var exists = true;
-    var gr = await fetch(SUPA_URL+'/rest/v1/settings?key=eq.printLog&select=key',{headers:_supaHdr,cache:'no-store'});
-    if(gr.ok){ var gk = await gr.json(); exists = !!gk.length; }
-    cur[key] = entry;
-    var wr = exists
-      ? await fetch(SUPA_URL+'/rest/v1/settings?key=eq.printLog',{method:'PATCH',headers:Object.assign({},hdJ,{'Prefer':'return=minimal'}),body:JSON.stringify({value:cur})})
-      : await fetch(SUPA_URL+'/rest/v1/settings',{method:'POST',headers:Object.assign({},hdJ,{'Prefer':'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify([{key:'printLog',value:cur}])});
-    return wr.ok;
+    var rr = await fetch(SUPA_URL+'/rest/v1/rpc/settings_merge',{method:'POST',headers:hdJ,
+      body:JSON.stringify({p_key:'printLog', p_set:set, p_del:[]})});
+    if(rr.ok){ _SETTINGS_MERGE_RPC = true; return true; }
+    return false;
   }catch(e){ return false; }
 }
 
@@ -17675,7 +17657,7 @@ function _confirmPrintDate(unitName, rows, periodKey, month, year, today, onConf
   dateLbl.textContent='Chọn ngày in báo cáo:';
   var dateInp=document.createElement('input'); dateInp.type='date';
   var d5=new Date(year, month, 5);
-  dateInp.value=d5.toISOString().slice(0,10);
+  dateInp.value=_isoLocal(d5);   // theo giờ Việt Nam (toISOString đổi sang UTC → lùi về ngày 04) — BIZ-06
   dateInp.style.cssText='width:100%;padding:8px;border:1px solid #cbd5e0;border-radius:7px;font-size:13px;margin-bottom:12px;box-sizing:border-box';
   dateSection.appendChild(dateLbl); dateSection.appendChild(dateInp);
 
@@ -18481,29 +18463,10 @@ function toggleDel(key, e){
   if(!isOpen) menu.classList.add('open');
 }
 function clearRows(key){
-  if(reportLocked){toast('Báo cáo đã lưu! Bấm "Mở lại để sửa" trước khi xóa.','var(--danger)');return;}
-  closeDelMenus();
-  if(!confirm('Xóa toàn bộ thuốc trong kỳ đang hiển thị?\n(Chỉ xóa dữ liệu kỳ này, không xóa lịch sử kỳ khác)'))return;
-  if(key==='bvph'){
-    bvphData=bvphData.filter(function(r){return !matchPeriod(r);});
-    renderBVPH();
-  }else{
-    bcData=bcData.filter(function(r){return !matchPeriod(r);});
-    renderBC();
-  }
-  saveLocalCache();
-  _syncPeriodToCloud();
-  toast('Đã xóa toàn bộ thuốc trong kỳ này','var(--warning)');
+  toast('Chức năng xoá hàng loạt đã tắt: trước đây nó chỉ xoá trên màn hình, không xoá trên hệ thống. Xoá từng dòng bằng nút Xoá của dòng đó.','var(--warning)');
 }
 function clearAll(key){
-  if(reportLocked){toast('Báo cáo đã lưu! Bấm "Mở lại để sửa" trước khi xóa.','var(--danger)');return;}
-  closeDelMenus();
-  if(!isAdmin()){toast('Chỉ Admin mới có quyền xóa toàn bộ dữ liệu!','var(--danger)');return;}
-  if(!confirm('⚠ XÓA TẤT CẢ DỮ LIỆU?\n\nHành động này không thể hoàn tác!'))return;
-  if(key==='bvph'){bvphData=[];renderBVPH();toast('Đã xóa toàn bộ dữ liệu BVPHP','var(--danger)');}
-  else{bcData=[];renderBC();toast('Đã xóa toàn bộ dữ liệu 22 đơn vị','var(--danger)');}
-  saveLocalCache();
-  _syncPeriodToCloud();
+  toast('Chức năng xoá hàng loạt đã tắt: trước đây nó chỉ xoá trên màn hình, không xoá trên hệ thống. Xoá từng dòng bằng nút Xoá của dòng đó.','var(--warning)');
 }
 
 // ============================================================
@@ -21133,9 +21096,11 @@ var PHAC_DO_ABBR_MAP = {
 
 
 // ══════════════════════════════════════════════════════════════
-// MÃ HÓA DỮ LIỆU BỆNH NHÂN (AES-GCM 256-bit)
-// Chỉ mã hóa khi lưu lên Supabase, giải mã khi đọc về
-// Key được derive từ SUPA_KEY (không lưu riêng, không cần quản lý)
+// DỮ LIỆU BỆNH NHÂN — GIẢI MÃ DỮ LIỆU CŨ
+// Bản trước "mã hoá" name/age/address bằng khoá suy ra từ SUPA_KEY — khoá này nằm công khai trong
+// trang nên không bảo vệ được gì (SEC-02). Nay dữ liệu bệnh nhân được bảo vệ bằng quyền truy cập
+// phía máy chủ (RLS theo phiên + phạm vi đơn vị, sql/15). Bản ghi MỚI lưu dạng thường; bản ghi cũ
+// vẫn được giải mã khi đọc và chuyển dần sang dạng thường mỗi khi được lưu lại.
 // ══════════════════════════════════════════════════════════════
 var _BN_CRYPTO_KEY = null;
 
@@ -21186,13 +21151,9 @@ async function _decryptFieldRaw(b64){
   }catch(e){ return b64; } // nếu không giải mã được → trả về nguyên (dữ liệu cũ chưa mã hóa)
 }
 
-// Mã hóa toàn bộ row trước khi lưu Supabase
+// Không còn mã hoá phía trình duyệt (xem ghi chú ở trên) — giữ tên hàm cho các nơi gọi cũ
 async function _encryptPatientRow(row){
-  var r = Object.assign({}, row);
-  r.name    = await _encryptField(row.name);
-  r.age     = await _encryptField(row.age);
-  r.address = await _encryptField(row.address);
-  return r;
+  return Object.assign({}, row);
 }
 
 // Giải mã row sau khi đọc từ Supabase
@@ -21218,6 +21179,8 @@ function _patientToRow(pt){
   return {
     id: pt.id || _genPatientId(),
     unit: pt.unit || pt.donVi || '',
+    // unit_id: khoá thật tới đơn vị (BIZ-03). Không chắc chắn → để máy chủ tự xác định theo tên + phạm vi.
+    unit_id: pt.unitId || ((currentUser && currentUser.unitId && (pt.unit || pt.donVi) === currentUser.unit) ? currentUser.unitId : null),
     name: pt.name || pt.hoTen || pt.tenBN || '',
     gender: pt.gender || pt.gioiTinh || '',
     age: (pt.age || pt.tuoi || '') + '',
@@ -21234,7 +21197,7 @@ function _patientToRow(pt){
 // Chuyển bản ghi bảng patients → object BN_DATA (giữ mọi alias để tương thích giao diện cũ)
 function _rowToPatient(r){
   return {
-    id: r.id, unit: r.unit, donVi: r.unit,
+    id: r.id, unit: r.unit, donVi: r.unit, unitId: r.unit_id || null,
     name: r.name, hoTen: r.name, tenBN: r.name,
     gender: r.gender, gioiTinh: r.gender,
     age: r.age, tuoi: r.age, ageMonths: r.age_months,
@@ -21278,18 +21241,8 @@ async function _savePatientToCloudOne(singlePt){
 async function _loadPatientsFromTable(){
   if(!_supaOnline) return false;
   try{
-    // Chỉ tải bệnh nhân TRONG PHẠM VI quản lý (bản cũ: mọi tài khoản tải toàn bộ BN cả nước —
-    // vừa nặng, vừa lộ dữ liệu cá nhân ngoài phạm vi, trái Nghị định 13/2023).
-    var _bnUrl = SUPA_URL+'/rest/v1/patients?select=*&order=name';
-    if(currentUser && currentUser.role !== 'admin'){
-      var _nmSet = {};
-      var _myIds = currentUser.unitId ? _subtreeIds(currentUser.unitId) : [];
-      _myIds.forEach(function(id){ var n = unitNameById(id); if(n) _nmSet[n] = 1; });
-      if(currentUser.unit) _nmSet[currentUser.unit] = 1;
-      var _nms = Object.keys(_nmSet);
-      if(!_nms.length) { BN_DATA = []; return true; }
-      _bnUrl += '&unit=in.(' + _nms.map(function(n){ return '"' + encodeURIComponent(n.replace(/"/g,'')) + '"'; }).join(',') + ')';
-    }
+    // Phạm vi (đơn vị mình + nhánh con) do máy chủ lọc theo phiên (RLS, sql/15) — trình duyệt không tự lọc theo tên nữa.
+    var _bnUrl = SUPA_URL+'/rest/v1/patients?select=*&order=name,id';
     var r = await fetch(_bnUrl, {headers:_supaHdr, cache:'no-store'});
     if(!r.ok) return false;   // bảng chưa tồn tại → fallback settings cũ
     var rows = await r.json();
@@ -21632,7 +21585,7 @@ function renderPatientTable(){
       : 'background:'+bg+';border-bottom:1px solid #eee;'+borderLeft;
     return '<tr style="'+rowStyle+'">'
       + '<td style="padding:6px 8px;text-align:center;color:#888">'+(i+1)+'</td>'
-      + '<td style="padding:6px 8px;font-weight:600">'+escH(name)+'</td>'
+      + '<td style="padding:6px 8px;font-weight:600">'+escH(name)+(_bnMissingWeight(bn) ? ' <span style="font-size:10px;background:#fee2e2;color:#b91c1c;padding:1px 6px;border-radius:3px;font-weight:700;white-space:nowrap" title="Chưa có cân nặng → chưa tính liều và dự trù thuốc">⚠ Thiếu cân nặng</span>' : '')+'</td>'
       + '<td style="padding:6px 8px;text-align:center">'+escH(gender)+'</td>'
       + '<td style="padding:6px 8px;text-align:center">'+escH(String(age))+'</td>'
       + '<td style="padding:6px 8px">'+escH(address)+'</td>'
@@ -21747,6 +21700,7 @@ function renderDuTru(){
     var list = typeof _filteredPatients === 'function' ? _filteredPatients() : BN_DATA;
     // BN đang điều trị + BN sắp bắt đầu (vòng lặp tháng bên dưới tự tính từ ngày bắt đầu)
     var activeList = list.filter(function(b){ var st=getRealStatus(b); return st === 'Đang điều trị' || st === 'Chưa bắt đầu'; });
+    var _noWeight = activeList.filter(_bnMissingWeight).length;
 
     // Tạo Giao diện Bộ lọc Năm — range động theo dữ liệu BN
     var yearMin = currentYear - 1;
@@ -21984,6 +21938,7 @@ function renderDuTru(){
         });
     }
     html += '</tbody></table></div></div>';
+    if(_noWeight) html = '<div style="background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:13px">⚠ <b>'+_noWeight+' bệnh nhân</b> chưa có cân nặng nên <b>chưa được tính</b> vào dự trù dưới đây. Cập nhật cân nặng trong danh sách bệnh nhân.</div>' + html;
     dtDiv.innerHTML = html;
 }
 
@@ -22608,7 +22563,15 @@ function _doseWHO(drugName, w, fallbackDaily, age, ageMonths){
 
 // 2. Thuật toán gợi ý TỔNG VIÊN/THÁNG và GHI CHÚ theo Tuổi & Cân Nặng (WHO 2022)
 // Hỗ trợ phác đồ 2 giai đoạn có dấu "/": tính thuốc riêng từng giai đoạn theo số tháng của giai đoạn đó.
+// Bệnh nhân chưa có cân nặng hợp lệ (và không khai thuốc thủ công) → KHÔNG tính liều / dự trù (BIZ-08)
+function _bnMissingWeight(bn){
+    if(!bn) return false;
+    if(bn.customDrugs && bn.customDrugs.length) return false;
+    return !(parseFloat(bn.weight != null && bn.weight !== '' ? bn.weight : bn.canNang) > 0);
+}
 function getDrugsByWeight(pd, weight, age, ageMonths) {
+    // Thiếu cân nặng: không tự giả định 50 kg (sai nhiều lần với trẻ em) — trả rỗng, giao diện báo thiếu
+    if(!(parseFloat(weight) > 0)) return [];
     var pdRaw = String(pd || '');
     // Nếu có dấu "/" → phác đồ nhiều giai đoạn
     if(pdRaw.indexOf('/') >= 0){
@@ -23267,49 +23230,73 @@ async function deletePatient(idx) {
   toast('✓ Đã xóa: ' + ptName, 'var(--success)');
 }
 
-// Hàm xóa toàn bộ bệnh nhân có cảnh báo an toàn
+// Xoá các bệnh nhân ĐANG HIỂN THỊ (theo bộ lọc hiện tại). Máy chủ chỉ đánh dấu đã xoá (xoá mềm, sql/17)
+// → khôi phục được. Bắt buộc gõ lại số lượng để xác nhận; tự xuất Excel trước khi xoá.
 async function deleteAllPatients() {
-  if (!BN_DATA || BN_DATA.length === 0) {
+  var list = (typeof _filteredPatients === 'function') ? _filteredPatients() : BN_DATA;
+  if (!list || list.length === 0) {
     toast('Danh sách đang trống!', 'var(--warning)');
     return;
   }
-
+  if (!_supaOnline) { toast('⚠ Đang offline — không thể xóa. Kết nối lại rồi thử.', 'var(--danger)'); return; }
+  var n = list.length;
   _confirmModal(
-    '⚠ Xóa toàn bộ danh sách bệnh nhân?',
-    'Sẽ xóa <b>' + BN_DATA.length + ' bệnh nhân</b> khỏi hệ thống cloud.<br>Hành động này <b style="color:red">KHÔNG THỂ HOÀN TÁC</b>!',
+    '⚠ Xóa ' + n + ' bệnh nhân đang hiển thị?',
+    'Sẽ xóa <b>' + n + ' bệnh nhân</b> đang hiện trong danh sách (theo bộ lọc hiện tại).<br>'
+      + 'Hệ thống sẽ <b>tự tải file Excel</b> danh sách này trước khi xóa. Bệnh nhân bị xóa được lưu vết và quản trị viên có thể khôi phục.',
     async function() {
-      if (!_supaOnline) {
-        toast('⚠ Đang offline — không thể xóa. Kết nối lại rồi thử.', 'var(--danger)');
-        return;
-      }
+      var typed = await _askText('Xác nhận xoá', 'Gõ số lượng bệnh nhân sẽ xoá (' + n + ') để xác nhận:');
+      if (typed === null) return;
+      if (String(typed).trim() !== String(n)) { toast('Số lượng không khớp — chưa xoá gì', 'var(--warning)'); return; }
+      if (typeof XLSX === 'undefined') { toast('Không tải được thư viện Excel nên chưa sao lưu được — chưa xoá gì. Kiểm tra mạng rồi thử lại.', 'var(--danger)'); return; }
+      try { exportPatientExcel(); } catch(eX) { toast('Không xuất được Excel — chưa xoá gì: ' + eX.message, 'var(--danger)'); return; }
+      var ids = list.map(function(p){ return p.id; }).filter(Boolean);
+      var done = 0;
       try {
-        // 1. Xóa bảng patients
-        var r1 = await fetch(SUPA_URL + '/rest/v1/patients?id=not.is.null', {
-          method: 'DELETE', headers: _supaHdr
-        });
-        if (!r1.ok) {
-          var e1 = await r1.text().catch(function(){ return ''; });
-          toast('✕ Xóa thất bại ' + r1.status + ': ' + e1.slice(0,80), 'var(--danger)');
-          return;  // KHÔNG xóa local nếu cloud lỗi
-        }
-        // 2. Xóa luôn settings.PATIENTS cũ (nếu còn) để BN không "sống lại"
-        try {
-          await fetch(SUPA_URL + '/rest/v1/settings?key=eq.PATIENTS', {
-            method: 'DELETE', headers: _supaHdr
+        for (var i = 0; i < ids.length; i += 100) {
+          var chunk = ids.slice(i, i + 100);
+          var r = await fetch(SUPA_URL + '/rest/v1/patients?id=in.(' + chunk.map(function(x){ return '"' + encodeURIComponent(String(x).replace(/"/g,'')) + '"'; }).join(',') + ')', {
+            method: 'DELETE', headers: Object.assign({}, _supaHdr, {'Prefer':'return=minimal'})
           });
-        } catch(e2){ /* không sao nếu key không tồn tại */ }
-
-        // 3. Cloud OK → xóa local
-        BN_DATA = [];
-        _fillBnFilters();
-        renderPatientTable();
-        renderDuTru();
-        toast('✓ Đã xóa toàn bộ BN khỏi hệ thống!', 'var(--success)');
+          if (!r.ok) {
+            var e1 = await r.text().catch(function(){ return ''; });
+            throw new Error(r.status + ': ' + e1.slice(0, 120));
+          }
+          done += chunk.length;
+        }
       } catch(e) {
-        toast('✕ Không kết nối được máy chủ — chưa xóa: ' + e.message, 'var(--danger)');
+        toast('✕ Đã xoá ' + done + '/' + ids.length + ' bệnh nhân rồi dừng vì lỗi: ' + e.message, 'var(--danger)');
       }
+      await _loadPatientsFromTable();
+      _fillBnFilters();
+      renderPatientTable();
+      renderDuTru();
+      if (done === ids.length) toast('✓ Đã xoá ' + done + ' bệnh nhân (quản trị viên có thể khôi phục)', 'var(--success)');
     }
   );
+}
+
+// Hộp thoại nhập chữ ngắn (thay window.prompt)
+function _askText(title, label){
+  return new Promise(function(resolve){
+    var old = document.getElementById('_txt_modal'); if(old) old.remove();
+    var ov = document.createElement('div'); ov.id = '_txt_modal'; ov.className = 'app-popup';
+    ov.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:1000000;display:flex;align-items:center;justify-content:center;padding:16px';
+    var box = document.createElement('div');
+    box.style.cssText = 'background:#fff;border-radius:14px;max-width:380px;width:100%;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.3)';
+    var h = document.createElement('div'); h.style.cssText = 'font-weight:700;font-size:15px;color:#1e293b;margin-bottom:6px'; h.textContent = title || '';
+    var l = document.createElement('div'); l.style.cssText = 'font-size:13px;color:#475569;margin-bottom:10px;white-space:pre-line'; l.textContent = label || '';
+    var inp = document.createElement('input'); inp.type = 'text'; inp.inputMode = 'numeric';
+    inp.style.cssText = 'width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cbd5e0;border-radius:8px;font-size:15px';
+    var row = document.createElement('div'); row.style.cssText = 'display:flex;gap:10px;justify-content:flex-end;margin-top:14px';
+    var bC = document.createElement('button'); bC.type='button'; bC.textContent = 'Huỷ'; bC.style.cssText = 'padding:10px 16px;border:1px solid #cbd5e0;background:#fff;border-radius:18px;cursor:pointer';
+    var bO = document.createElement('button'); bO.type='button'; bO.textContent = 'Xác nhận'; bO.style.cssText = 'padding:10px 18px;border:none;background:#c0392b;color:#fff;border-radius:18px;cursor:pointer;font-weight:600';
+    function done(v){ ov.remove(); resolve(v); }
+    bC.onclick = function(){ done(null); }; bO.onclick = function(){ done(inp.value); };
+    inp.addEventListener('keydown', function(e){ if(e.key === 'Enter') bO.click(); else if(e.key === 'Escape') bC.click(); });
+    row.appendChild(bC); row.appendChild(bO); box.appendChild(h); box.appendChild(l); box.appendChild(inp); box.appendChild(row);
+    ov.appendChild(box); document.body.appendChild(ov); setTimeout(function(){ inp.focus(); }, 30);
+  });
 }
 
 function exportPatientExcel(){
@@ -23494,7 +23481,7 @@ function importPatientExcel(input) {
                 var eDateObj = new Date(startDateObj);
                 eDateObj.setMonth(eDateObj.getMonth() + monthsToAdd);
                 eDateObj.setDate(eDateObj.getDate() - 1);
-                endDateVal = eDateObj.toISOString().split('T')[0];
+                endDateVal = _isoLocal(eDateObj);   // ngày địa phương (toISOString → UTC lùi 1 ngày) — BIZ-07
             }
         }
 
@@ -25514,13 +25501,19 @@ async function confirmReset(){
   if(!window._supaOnline){ showToast('⚠ Đang offline — chưa lưu được'); return; }
   const self=_acctIsSelf(a);
   if(!self && !(window.currentUser && window.currentUser.role==='admin')){ showToast('❌ Chỉ admin đặt lại mật khẩu cho tài khoản khác'); return; }
+  // Đổi mật khẩu của chính mình: máy chủ yêu cầu mật khẩu HIỆN TẠI (app không lưu mật khẩu)
+  let curPw = null;
+  if(self){
+    curPw = await _askPassword('Xác nhận đổi mật khẩu', 'Nhập mật khẩu HIỆN TẠI của bạn');
+    if(curPw === null) return;
+  }
   const ok=document.getElementById('rm-ok'); if(ok){ ok.disabled=true; ok.textContent='Đang lưu...'; }
   try{
     const res = self
-      ? await window._rpc('change_password', { p_actor:window._authUser, p_actor_pass:window._authPass, p_new_pass:np })
+      ? await window._rpc('change_password', { p_actor:window._authUser, p_actor_pass:curPw, p_new_pass:np })
       : await window._rpc('upsert_account', _tkUpsertArgs(a, { pass:np }));
-    if(res!=='OK') throw new Error(_tkErr(res));
-    if(self){ window._authPass = np; try{ _authPass = np; }catch(e){} try{ window._secRenew && window._secRenew(); }catch(e){} }
+    curPw = null;
+    if(res!=='OK') throw new Error(res==='ERR_AUTH' && self ? 'Mật khẩu hiện tại không đúng' : _tkErr(res));
     closeRM();
     showToast(self ? '✅ Đã đổi mật khẩu — lần đăng nhập sau dùng mật khẩu mới'
                    : '✅ Đã đặt lại mật khẩu cho @'+a.username+' — có hiệu lực ngay');
@@ -26077,7 +26070,7 @@ function _tkRenderOnly(){
       // 0a) Tạo tài khoản mới cho đơn vị chưa có (bắt buộc đặt mật khẩu)
       if(doCreate){
         if(!/^[a-z0-9_]+$/.test(newU)){ showToast('❌ Username chỉ gồm chữ thường, số, gạch dưới'); return; }
-        var _pw = window.prompt('Đơn vị này chưa có tài khoản.\nĐặt mật khẩu cho tài khoản mới "'+newU+'" (tối thiểu '+TK_PASS_MIN+' ký tự):', '');
+        var _pw = await window._askPassword('Tạo tài khoản mới', 'Đơn vị này chưa có tài khoản.\nĐặt mật khẩu cho tài khoản mới "'+newU+'" (tối thiểu '+TK_PASS_MIN+' ký tự):', {minLen:TK_PASS_MIN, autocomplete:'new-password', okText:'Tạo'});
         if(_pw === null) return;
         _pw = (''+_pw).trim();
         if(_pw.length < TK_PASS_MIN){ showToast('❌ Mật khẩu tối thiểu '+TK_PASS_MIN+' ký tự'); return; }
