@@ -9480,6 +9480,10 @@ function _showPendingTransferPopup(transfers, myUnit, periodKey){
           var _myLockKey = (myUnit===BVPH||myUnit==='bvph') ? (_rxPeriod+'_bvph') : (_rxPeriod+'_'+myUnit);
           var _rxLocked = !!(typeof lockedPeriods!=='undefined' &&
                              (lockedPeriods[_myLockKey] || lockedPeriods[_rxPeriod]));
+          if(_rxLocked && !isAdmin() && transfer.type !== 'dc3_to_tinh'){
+            toast('🔒 Ngày nhận '+_fmtDate(_rxDate)+' thuộc '+_fmtPeriodVN(_rxPeriod)+' — kỳ đã chốt. Chọn ngày nhận thuộc kỳ đang mở, hoặc nhờ quản trị viên mở kỳ.','var(--danger)');
+            btnOK.disabled=false; btnOK.textContent='✓ Xác nhận'; return;
+          }
           if(_rxLocked){
             var _okLocked = await new Promise(function(res){
               _confirmModal('⚠ Kỳ báo cáo đã khóa',
@@ -11677,7 +11681,16 @@ function _showTransferModal(opts){
   dateLbl.innerHTML = '<span>Ngày điều chuyển</span><span style="font-weight:400;color:#94a3b8;font-size:11px">(phải thuộc kỳ báo cáo đang mở)</span>';
   var dateInp = document.createElement('input');
   dateInp.type='text'; dateInp.placeholder='dd/mm/yyyy';
-  (function(){ var t=new Date(); dateInp.value=('0'+t.getDate()).slice(-2)+'/'+('0'+(t.getMonth()+1)).slice(-2)+'/'+t.getFullYear(); })();
+  (function(){
+    var t=new Date(), pk=opts.periodKey||'';
+    // Đang xem kỳ đã qua → mặc định NGÀY CUỐI kỳ đó (ngày hôm nay sẽ bị từ chối vì khác kỳ)
+    if(pk && _periodKeyOfDate(t, pk)!==pk){
+      var m=/^(\d{4})-(\d{2})$/.exec(pk), q=/^(\d{4})-Q([1-4])$/.exec(pk), e=null;
+      if(m) e=new Date(+m[1], +m[2], 0); else if(q) e=new Date(+q[1], +q[2]*3, 0);
+      if(e && e < t) t=e;
+    }
+    dateInp.value=('0'+t.getDate()).slice(-2)+'/'+('0'+(t.getMonth()+1)).slice(-2)+'/'+t.getFullYear();
+  })();
   dateInp.style.cssText='padding:9px 12px;border:1px solid #cbd5e0;border-radius:8px;font-size:13px;box-sizing:border-box;width:100%;outline:none;color:#1e293b';
   dateInp.onfocus=function(){this.style.borderColor=accentColor;this.style.boxShadow='0 0 0 3px '+accentMid;};
   dateInp.onblur=function(){this.style.borderColor='#cbd5e0';this.style.boxShadow='none';};
@@ -11779,10 +11792,10 @@ function onFormDc2BCChange(inp){
   _showTransferModal({
     mode: 'dc2_form',
     drug: info.drug, lot: info.lot, exp: expToMMYYYY(info.exp), fromUnit: fromUnit,
-    maxCan: maxCan, currentVal: currentVal,
+    maxCan: Math.max(0, maxCan - currentVal), currentVal: 0,   // không điền sẵn số cũ: phiếu cũ ĐÃ tạo, điền lại sẽ thành phiếu trùng
     receiveUnits: allUnits,
     onConfirmMulti: function(allocs, total, txDate){
-      inp.value = total;
+      inp.value = currentVal + total;   // cộng dồn: ô Xuất ĐC = tổng mọi phiếu đã tạo cho dòng này
       var txDate2=new Date(txDate);
       var txPeriod=isNaN(txDate2)?_currentPeriodKey():_periodKeyOfDate(txDate2);
       var fakeRow={drug:info.drug,lot:info.lot,exp:info.exp||''};
@@ -11863,23 +11876,16 @@ function onDc2BVPHChange(prefix, rowIdx, inp){
     onConfirmMulti: function(allocs, total, txDateISO){
       var dp3=txDateISO.split('-');
       var txDate2=(dp3.length===3)?new Date(parseInt(dp3[0]),parseInt(dp3[1])-1,parseInt(dp3[2])):new Date();
-      var txPeriod=isNaN(txDate2)?periodKey:_periodKeyOfDate(txDate2);
+      var txPeriod=isNaN(txDate2)?periodKey:_periodKeyOfDate(txDate2, periodKey);   // modal đã buộc ngày thuộc kỳ đang xem
 
       if(total===0){
-        arr[realIdx].x2=0; if(inp) inp.value=0; updField(prefix,rowIdx,'x2',0);
-        if(_supaOnline && currentDc2>0){
-          fetch(SUPA_URL+'/rest/v1/transfers?period=eq.'+encodeURIComponent(periodKey)
-            +'&from_unit=eq.'+encodeURIComponent(fromUnit)
-            +'&drug=eq.'+encodeURIComponent(row.drug)
-            +'&lot=eq.'+encodeURIComponent(row.lot)
-            +'&exp=eq.'+encodeURIComponent(row.exp||'')
-            +'&type=eq.dc3_to_tinh&status=eq.pending',
-            {headers:_supaHdr})
-            .then(function(r){return r.ok?r.json():[];})
-            .then(function(list){ list.forEach(function(t){ cancelTransferById(t.id, t.to_unit); }); })
-            .catch(_swallow);
+        // Xuất TCL của kho = Σ Tỉnh cấp đơn vị trực thuộc (tính lại tự động), không phải số gõ tay.
+        // Bản cũ: đặt 0 tại chỗ + huỷ phiếu CHỜ NHẬN (mỗi phiếu 1 hộp xác nhận); phiếu ĐÃ NHẬN vẫn giữ
+        // Tỉnh cấp → lần đồng bộ sau Xuất TCL quay lại số cũ, người dùng tưởng đã xoá.
+        if(currentDc2>0){
+          toast('Xuất Tổ CL = tổng Tỉnh cấp của các đơn vị trực thuộc ('+currentDc2.toLocaleString('vi-VN')+' viên). Muốn rút lại: huỷ từng phiếu ở bảng Điều chuyển (Tổng quan) — số sẽ tự trừ ở cả kho và đơn vị.','var(--warning)');
         }
-        toast('Đã xóa Xuất Tổ CL','var(--warning)'); renderBVPH(); renderBC(); _syncPeriodToCloud(); return;
+        return;
       }
 
       if(total>maxCanTransfer){ toast('⚠ Tổng phân bổ ('+total.toLocaleString()+') vượt tồn tối đa ('+maxCanTransfer.toLocaleString()+')!','var(--danger)'); return; }
@@ -12306,7 +12312,6 @@ function _applyDc3Transfer(prefix, fromIdx, fromRow, qty, fromUnit, toUnit, txPe
     var maxOut = (srcRow.t0||0) + calc.nTong;
     if(calc.xTong > maxOut){
       toast('⚠ Tổng xuất vượt quá tồn! Tồn không được âm.','var(--danger)');
-      srcRow.x3 = Math.max(0,(srcRow.x3||0)-qty);
       renderBVPH(); renderBC();
       return;
     }
@@ -12334,7 +12339,11 @@ function _applyDc3Transfer(prefix, fromIdx, fromRow, qty, fromUnit, toUnit, txPe
   // (Xuất Tổ CL của BVPH = Σ tinh các đơn vị → phải lên số ngay khi xuất kho.
   //  Việc đối chiếu thực tế dùng bảng Cấp phát thuốc riêng.)
   // → Khi đơn vị bấm xác nhận, code confirm KHÔNG cộng lại (xem _confirmSkipAdd).
-  if(!targetRow.unitId){ var _tu = _uid(toUnit); if(_tu) targetRow.unitId = _tu; }
+  if(!targetRow.unitId){
+    var _hub = (fromRow && fromRow.unitId) || _uid(fromUnit);
+    var _tu = unitIdByName(toUnit, _hub ? unitPathById(_hub) : undefined);
+    if(_tu) targetRow.unitId = _tu;
+  }
   if(!targetRow.phanLoai) targetRow.phanLoai = fromRow.phanLoai || 'h2';
   targetRow.n1 = (targetRow.n1||0) + qty;
   // Tài khoản đầu mối KHÔNG có quyền ghi cả dòng của đơn vị con (saveToSupabase sẽ chặn) → cộng
@@ -13469,7 +13478,13 @@ async function _saveTransfer(period, fromUnit, toUnit, row, qty, type, txDate){
   fromUnit = _txUnitName(fromUnit); toUnit = _txUnitName(toUnit);
   // Gửi kèm unit_id — cột from_unit_id NOT NULL; bản cũ chỉ gửi tên, máy chủ không dò ra id
   // (vd tên giữ chỗ BVPH) → lỗi 23502 "null value in column from_unit_id".
-  var _fid = _uid(fromUnit), _tid = _uid(toUnit);
+  var _fid = (row && (row.unitId || row.unit_id)) || _uid(fromUnit);
+  // Tên đơn vị có thể trùng giữa các tỉnh (vd "TTYT huyện Châu Thành") → dò trong phạm vi hợp lệ:
+  //   Tổ CL: đơn vị trực thuộc kho gửi · Xuất ĐC: cùng tỉnh/TP với bên gửi · Xuất tỉnh khác: toàn hệ thống
+  var _hint;
+  if(_fid && type === 'dc3_to_tinh') _hint = unitPathById(_fid);
+  else if(_fid && (type || 'dc2_to_dc') === 'dc2_to_dc'){ var _pv = _provNodeOf(_fid); _hint = _pv ? _pv.path : undefined; }
+  var _tid = (toUnit === BVPH || toUnit === 'bvph') ? _uid(toUnit) : unitIdByName(toUnit, _hint);
   if(!_fid) throw new Error('Không xác định được đơn vị xuất "'+fromUnit+'" trong cây đơn vị');
   var payload = {
     period:period, from_unit:fromUnit, to_unit:toUnit, from_unit_id:_fid,
