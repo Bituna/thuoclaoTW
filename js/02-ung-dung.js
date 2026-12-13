@@ -48,7 +48,7 @@ var SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
   window.__sbNativeFetch = _native;
 
   // ── (11) PHIÊN ĐĂNG NHẬP PHÍA MÁY CHỦ: gắn header x-app-session vào mọi request Supabase.
-  //    Token do RPC create_session cấp sau khi đăng nhập (xem _secStartSession).
+  //    Token do RPC app_login cấp khi đăng nhập (xem _secLogin / _secSetSession, sql/16).
   //    Chưa chạy SQL 02 → không có token → không gắn gì (giữ nguyên hành vi cũ).
   function withSess(init) {
     var tok = window.__appSess;
@@ -4258,7 +4258,7 @@ function doLogin(){
   if(!unitVal){ errEl.textContent='Vui lòng nhập tên đăng nhập!'; errEl.style.display='block'; if(uEl)uEl.focus(); return; }
 
   // ── XÁC THỰC PHÍA MÁY CHỦ ──
-  // Mật khẩu được so khớp bằng bcrypt trong Postgres (RPC verify_login).
+  // Mật khẩu được so khớp bằng bcrypt trong Postgres (RPC app_login → verify_login, có đếm lượt sai).
   // Client KHÔNG có bản sao mật khẩu để so sánh → không thể lộ qua devtools/network.
   if(!_supaOnline){
     errEl.textContent = 'Không có kết nối máy chủ — phần mềm chạy 100% online, không thể đăng nhập offline.';
@@ -16590,8 +16590,11 @@ async function renderTQAlerts(){
 
   // 1) Nhu cầu BN theo đơn vị × thuốc
   var need = {}, nbn = {};
+  var noWeight = 0;   // BN đang điều trị nhưng thiếu cân nặng → không tính được nhu cầu (BIZ-08)
   (typeof BN_DATA !== 'undefined' ? BN_DATA : []).forEach(function(bn){
     var uid = _tqaBnUid(bn); if(!_tqaInScope(uid, root)) return;
+    if(typeof _bnMissingWeight === 'function' && _bnMissingWeight(bn)
+       && (typeof getRealStatus !== 'function' || getRealStatus(bn) === 'Đang điều trị')) noWeight++;
     var nd = _bnNeedForMonth(bn, py, pm);
     Object.keys(nd).forEach(function(d){ var k = uid+'||'+d; need[k] = (need[k]||0) + nd[d]; nbn[k] = (nbn[k]||0) + 1; });
   });
@@ -16644,7 +16647,7 @@ async function renderTQAlerts(){
         || names[_normName(_displayUnit(t.to_unit)||t.to_unit||'')]   || names[_normName(t.to_unit||'')];
   }).sort(function(a,b){ return b.days - a.days; });
 
-  _TQA.data = {pk:pk, thieu:thieu, solieu:solieu, phieu:phieu};
+  _TQA.data = {pk:pk, thieu:thieu, solieu:solieu, phieu:phieu, noWeight:noWeight};
   _tqaPaint();
 }
 
@@ -16658,12 +16661,14 @@ function _tqaPaint(){
   var h = '';
   if(D.note){ body.innerHTML = '<div class="tqa-empty">'+E(D.note)+'</div>'; return; }
   if(_TQA.tab === 'thieu'){
+    var _nw = D.noWeight ? '<div style="background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:8px;padding:7px 11px;margin-bottom:8px;font-size:12.5px">⚠ <b>'+D.noWeight+' bệnh nhân</b> đang điều trị chưa có cân nặng nên <b>chưa được tính</b> vào nhu cầu dưới đây — số thiếu thực tế có thể cao hơn. Cập nhật cân nặng ở trang Dự trù thuốc theo bệnh nhân.</div>' : '';
     if(!D.thieu.length) h = '<div class="tqa-empty">✓ Không có đơn vị nào thiếu thuốc cho bệnh nhân đang điều trị ('+E(kyLbl)+').</div>';
     else h = '<table><thead><tr><th class="l">Đơn vị</th><th class="l">Thuốc</th><th>BN đang dùng</th><th>Nhu cầu tháng</th><th>Tồn</th><th>Đủ dùng</th></tr></thead><tbody>'
       + D.thieu.map(function(x){
           var tag = x.ton <= 0 ? '<span class="tqa-tag red">Hết thuốc</span>' : '<span class="tqa-tag amber">'+(x.mos*30).toFixed(0)+' ngày</span>';
           return '<tr><td class="l">'+E(_tqaUName(x.uid))+'</td><td class="l">'+E(x.drug)+'</td><td>'+x.bn+'</td><td>'+fmtNum(x.need)+'</td><td>'+fmtNum(x.ton)+'</td><td>'+tag+'</td></tr>';
         }).join('') + '</tbody></table>';
+    h = _nw + h;
     h += '<div class="tqa-note">Nhu cầu = số viên BN đang điều trị tại đơn vị cần trong '+E(kyLbl)+' (theo phác đồ, cân nặng, ngày bắt đầu). Hiện khi tồn ≤ 0 hoặc đủ dùng dưới '+(threshold.shortMonths||1)+' tháng.</div>';
   } else if(_TQA.tab === 'solieu'){
     var KL = {am:['red','Tồn âm'], dau:['amber','Tồn đầu lệch'], mat:['amber','Mất dòng'], sd0:['blue','Sử dụng = 0']};
