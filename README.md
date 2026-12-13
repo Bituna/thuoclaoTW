@@ -9,9 +9,27 @@ Chạy lần lượt, mỗi file 1 lần (chạy lại vẫn an toàn):
 3. `sql/03_quan_ly_mien.sql` — quản lý miền
 4. `sql/04_siet_quyen_ghi.sql` — siết quyền ghi theo phạm vi đơn vị, gỡ mật khẩu cũ khỏi `settings`
 5. `sql/05_cot_thua_n4.sql` — thêm cột **Thừa** (`n4`) vào `reports`; lan tồn đầu kỳ và khoá sửa tính cả Thừa
-6. `sql/06_dieu_chuyen_giao_dich.sql` — xác nhận / từ chối / huỷ phiếu điều chuyển chạy trọn 1 giao dịch trên máy chủ (app tự quay về cách cũ nếu chưa chạy)
+6. `sql/06_dieu_chuyen_giao_dich.sql` — xác nhận / từ chối / huỷ phiếu điều chuyển chạy trọn 1 giao dịch trên máy chủ
 7. `sql/07_siet_bao_mat_rpc.sql` — `list_accounts` / `settings_merge` bắt buộc đăng nhập (chặn lộ email, SĐT tài khoản và ghi cài đặt không đăng nhập); bỏ chỉ mục trùng
 8. `sql/08_tai_khoan_an_toan.sql` — tài khoản: khoá là không đăng nhập được, admin không tự mất quyền, cấp dưới không đổi được cấp đơn vị, mật khẩu ≥ 8 ký tự, hàm tự sửa email/điện thoại
 9. `sql/09_cai_dat_chi_admin.sql` — cài đặt dùng chung toàn quốc (ngưỡng cảnh báo + tham số kế hoạch, miền, tên tỉnh, gộp miền, gom đơn vị, hạn nộp báo cáo, danh sách mở lại sau hạn) chỉ admin được ghi
 10. `sql/10_lan_ton_khi_da_khoa.sql` — chốt theo thứ tự kỳ: tồn cuối kỳ chỉ lan sang tồn đầu kỳ sau khi kỳ đó của đơn vị **đã khoá** (đã chốt/in), để bản in luôn khớp phần mềm
+11. `sql/11_sua_theo_kiem_toan.sql` — tồn âm không bị kẹp về 0 khi lan tồn; lan tồn kỳ quý; huỷ / từ chối phiếu không đổi số kỳ đã chốt; `report_add_tinh`, `transfer_move_date`
+12. `sql/12_phan_phoi_thuoc.sql` — bảng phân phối thuốc theo văn bản
+13. `sql/13_phan_phoi_nhap.sql` — trạng thái nháp / ban hành của văn bản phân phối
 14. `sql/14_phan_quyen_chuc_nang.sql` — Cài đặt → Phân quyền chức năng (`settings.permissions`) chỉ admin được ghi
+15. `sql/15_bao_mat_doc_va_pham_vi.sql` — **quyền ĐỌC theo phiên + phạm vi đơn vị** (RLS); `unit_id` cho bệnh nhân / cấp phát; khoá kỳ, dòng đã xoá, thông tin đơn vị chỉ ghi được trong nhánh mình, chỉ admin mở khoá kỳ (đảo ngược: `sql/15_rollback.sql`)
+16. `sql/16_xac_thuc_phien.sql` — đăng nhập qua `app_login` (tạm khoá sau 8 lần sai / 15 phút), mã phiên lưu dạng băm, gia hạn phiên bằng mã phiên, hàm quản trị xác thực bằng phiên; **mọi người phải đăng nhập lại 1 lần**
+17. `sql/17_toan_ven_so_lieu.sql` — không còn kẹp số về 0 khi trừ (báo `ERR_MISMATCH`), `report_add_tinh` tôn trọng kỳ đã chốt, xoá mềm bệnh nhân, xoá dòng báo cáo trọn 1 giao dịch (`report_row_delete`), chặn ký tự `< > " ' \`` trong thuốc / lô / hạn / tên đơn vị
+18. `sql/18_bat_che_do_chan.sql` — bật chặn thật (`strict_unit_write`, `strict_period_lock`) — **chỉ chạy sau khi xem nhật ký vi phạm**
+
+## Triển khai bản sửa theo kiểm toán (12/2026)
+
+App bản mới **cần** `sql/15`, `sql/16`, `sql/17` (không còn đường lùi về cách ghi cũ). App bản cũ **không đăng nhập được** sau khi chạy `sql/16`. Vì vậy:
+
+1. Chạy `sql/kiem_tra_hien_trang.sql` (chỉ đọc), lưu kết quả. Bật sao lưu / PITR cho project.
+2. Chạy thử 15 → 16 → 17 + app mới trên project **staging**: đăng nhập từng loại tài khoản, nạp báo cáo, lưu, xoá dòng, xác nhận / huỷ phiếu, quản lý tài khoản.
+3. Production, trong 1 khung giờ bảo trì: chạy 15 → 16 → 17, rồi deploy `index.html` mới ngay sau đó.
+4. Sửa tay bệnh nhân / cấp phát chưa gắn được `unit_id` (truy vấn ở cuối `sql/15`).
+5. Thêm mã `integrity` cho thẻ script SheetJS (hướng dẫn ngay trong `index.html`).
+6. Sau 1–2 tuần, xem `security_violations`; nếu sạch thì chạy `sql/18`.
