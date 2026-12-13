@@ -1,0 +1,5 @@
+# Chỉ deploy giao diện. SQL, công cụ và tài liệu KHÔNG được phục vụ công khai.
+sql
+tools
+*.md
+.github
