@@ -21,15 +21,16 @@ Chạy lần lượt, mỗi file 1 lần (chạy lại vẫn an toàn):
 15. `sql/15_bao_mat_doc_va_pham_vi.sql` — **quyền ĐỌC theo phiên + phạm vi đơn vị** (RLS); `unit_id` cho bệnh nhân / cấp phát; khoá kỳ, dòng đã xoá, thông tin đơn vị chỉ ghi được trong nhánh mình, chỉ admin mở khoá kỳ (đảo ngược: `sql/15_rollback.sql`)
 16. `sql/16_xac_thuc_phien.sql` — đăng nhập qua `app_login` (tạm khoá sau 8 lần sai / 15 phút), mã phiên lưu dạng băm, gia hạn phiên bằng mã phiên, hàm quản trị xác thực bằng phiên; **mọi người phải đăng nhập lại 1 lần**
 17. `sql/17_toan_ven_so_lieu.sql` — không còn kẹp số về 0 khi trừ (báo `ERR_MISMATCH`), `report_add_tinh` tôn trọng kỳ đã chốt, xoá mềm bệnh nhân, xoá dòng báo cáo trọn 1 giao dịch (`report_row_delete`), chặn ký tự `< > " ' \`` trong thuốc / lô / hạn / tên đơn vị
+19. `sql/19_hieu_nang.sql` — chỉ mục cho lượt làm mới nhẹ mỗi phút; lan tồn đầu trả mốc `edited_at` để chống ghi đè không báo nhầm
 18. `sql/18_bat_che_do_chan.sql` — bật chặn thật (`strict_unit_write`, `strict_period_lock`) — **chỉ chạy sau khi xem nhật ký vi phạm**
 
 ## Triển khai bản sửa theo kiểm toán (12/2026)
 
-App bản mới **cần** `sql/15`, `sql/16`, `sql/17` (không còn đường lùi về cách ghi cũ). App bản cũ **không đăng nhập được** sau khi chạy `sql/16`. Vì vậy:
+App bản mới **cần** `sql/15`, `sql/16`, `sql/17`, `sql/19` (không còn đường lùi về cách ghi cũ). App bản cũ **không đăng nhập được** sau khi chạy `sql/16`. Vì vậy:
 
 1. Chạy `sql/kiem_tra_hien_trang.sql` (chỉ đọc), lưu kết quả. Bật sao lưu / PITR cho project.
-2. Chạy thử 15 → 16 → 17 + app mới trên project **staging**: đăng nhập từng loại tài khoản, nạp báo cáo, lưu, xoá dòng, xác nhận / huỷ phiếu, quản lý tài khoản.
-3. Production, trong 1 khung giờ bảo trì: chạy 15 → 16 → 17, rồi deploy `index.html` mới ngay sau đó.
+2. Chạy thử 15 → 16 → 17 → 19 + app mới trên project **staging**: đăng nhập từng loại tài khoản, nạp báo cáo, lưu, xoá dòng, xác nhận / huỷ phiếu, quản lý tài khoản.
+3. Production, trong 1 khung giờ bảo trì: chạy 15 → 16 → 17 → 19, rồi deploy `index.html` mới ngay sau đó.
 4. Sửa tay bệnh nhân / cấp phát chưa gắn được `unit_id` (truy vấn ở cuối `sql/15`).
 5. Thêm mã `integrity` cho thẻ script SheetJS (hướng dẫn ngay trong `index.html`).
 6. Sau 1–2 tuần, xem `security_violations`; nếu sạch thì chạy `sql/18`.
