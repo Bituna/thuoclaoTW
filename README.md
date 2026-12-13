@@ -34,3 +34,13 @@ App bản mới **cần** `sql/15`, `sql/16`, `sql/17`, `sql/19` (không còn đ
 4. Sửa tay bệnh nhân / cấp phát chưa gắn được `unit_id` (truy vấn ở cuối `sql/15`).
 5. Thêm mã `integrity` cho thẻ script SheetJS (hướng dẫn ngay trong `index.html`).
 6. Sau 1–2 tuần, xem `security_violations`; nếu sạch thì chạy `sql/18`.
+7. Sau mỗi lần chạy SQL: chạy `sql/kiem_tra_phien_ban_ham.sql` (chỉ đọc) — mọi dòng phải là `true`.
+
+> Từ khi chạy `sql/15`, các file `02`–`11` **tự từ chối chạy lại** (chạy lại sẽ đưa lỗi cũ trở về).
+> Dựng CSDL mới từ đầu vẫn chạy được 01 → 19 theo thứ tự.
+
+## Gỡ lỗi
+
+Lỗi bị bỏ qua (trước đây là `catch` rỗng) được ghi vào `window.__swallowed` (200 mục gần nhất):
+mở DevTools → Console → gõ `__swallowed`.
+

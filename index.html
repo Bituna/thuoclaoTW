@@ -1706,7 +1706,7 @@ div[id^="_"][id$="_modal"] > div, div[id="_cm_ov"] > div, div[id="_print_picker"
             <span style="font-size:13px">🔍</span> Kiểm tra tồn đầu
           </button>
           <button id="btn-sync-tcl" onclick="adminSyncXuatTCL()"
-            title="Tính lại Xuất Tổ CL của Kho chính (= tổng Nhập tỉnh của 22 đơn vị) và ghi lên Cloud cho kỳ đang chọn"
+            title="Tính lại Xuất Tổ CL của Kho chính (= tổng Nhập tỉnh của các đơn vị trực thuộc) và ghi lên Cloud cho kỳ đang chọn"
             class="adm-btn adm-btn-main" style="background:linear-gradient(135deg,#9333ea,#7c3aed);box-shadow:0 3px 10px rgba(124,58,237,.3)"
             onmouseover="this.style.transform='translateY(-1px)';this.style.filter='brightness(1.05)'"
             onmouseout="this.style.transform='';this.style.filter=''">
@@ -2039,7 +2039,7 @@ div[id^="_"][id$="_modal"] > div, div[id="_cm_ov"] > div, div[id="_print_picker"
     </div>
     <div id="bc-zone">
       <div class="tbl-hd-bar">
-        <h3 id="bc-table-title">Báo cáo tổng hợp — 22 đơn vị tuyến</h3>
+        <h3 id="bc-table-title">Báo cáo tổng hợp — đơn vị trực thuộc</h3>
         <!-- Đã gỡ menu "Xóa dữ liệu": thao tác chỉ xoá trên màn hình, không xoá trên hệ thống (BIZ-10). Xoá từng dòng bằng nút Xoá của dòng. -->
       </div>
       <div class="tbl-wrap" style="max-height:420px;overflow-y:auto;position:relative">
@@ -2286,7 +2286,7 @@ div[id^="_"][id$="_modal"] > div, div[id="_cm_ov"] > div, div[id="_print_picker"
         <select id="sel-source" title="Chọn nguồn dữ liệu">
           <option value="all">Tất cả (Kho chính + 22 ĐV)</option>
           <option value="bvph">Chỉ Kho chính</option>
-          <option value="other">Chỉ 22 đơn vị tuyến</option>
+          <option value="other">Chỉ đơn vị trực thuộc</option>
         </select>
       </div>
       <div style="margin-top:auto"><button class="btn btn-primary" onclick="renderStats()">Xem thống kê</button></div>
@@ -3278,18 +3278,31 @@ div[id^="_"][id$="_modal"] > div, div[id="_cm_ov"] > div, div[id="_print_picker"
   </div>
 </div>
 <script>
+// ARC-02: lỗi bị "nuốt" (catch rỗng) trước đây biến mất không dấu vết. Nay ghi vào vòng đệm 200 mục
+// (window.__swallowed) và console.debug — mở DevTools, gõ __swallowed để xem khi điều tra sự cố.
+window.__swallowed = [];
+function _swallow(e){
+  try{
+    var m = (e && (e.message || e.code)) ? String(e.message || e.code) : String(e);
+    window.__swallowed.push({ at: new Date().toISOString(), msg: m.slice(0, 300) });
+    if(window.__swallowed.length > 200) window.__swallowed.shift();
+    if(console && console.debug) console.debug('[lỗi bỏ qua]', e);
+  }catch(_x){}
+}
+</script>
+<script>
 function cdTab(k){
   var pg=document.getElementById('page-cd'); if(!pg) return;
   pg.querySelectorAll('.cd-tab').forEach(function(t){ t.classList.toggle('on', t.getAttribute('data-cd')===k); });
   pg.querySelectorAll('.cd-panel').forEach(function(p){ p.classList.toggle('cd-on', p.getAttribute('data-cd')===k); });
-  try{ localStorage.setItem('tl_cd_tab', k); }catch(e){}
+  try{ localStorage.setItem('tl_cd_tab', k); }catch(e){ _swallow(e); }
 }
 // Gọi khi mở trang Cài đặt: chọn lại thẻ cũ (nếu còn thấy), ẩn thanh thẻ khi chỉ có 1 mục
 function _cdTabInit(){
   var pg=document.getElementById('page-cd'); if(!pg) return;
   var tabs=[].slice.call(pg.querySelectorAll('.cd-tab')).filter(function(t){ return t.style.display!=='none'; });
   var bar=document.getElementById('cd-tabs'); if(bar) bar.style.display = tabs.length>1 ? '' : 'none';
-  var k=''; try{ k=localStorage.getItem('tl_cd_tab')||''; }catch(e){}
+  var k=''; try{ k=localStorage.getItem('tl_cd_tab')||''; }catch(e){ _swallow(e); }
   if(!tabs.some(function(t){ return t.getAttribute('data-cd')===k; })) k = tabs.length ? tabs[0].getAttribute('data-cd') : 'info';
   cdTab(k);
 }
@@ -3472,7 +3485,7 @@ function _cdTabInit(){
         <input type="radio" name="print-choice" value="all" style="margin-top:2px;flex-shrink:0">
         <div>
           <div style="font-weight:600;font-size:13px">Toàn tỉnh</div>
-          <div style="font-size:11px;color:var(--muted);margin-top:2px">Cả Kho chính + 22 đơn vị tuyến</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px">Cả Kho chính + đơn vị trực thuộc</div>
         </div>
       </label>
     </div>
@@ -4096,7 +4109,7 @@ var SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
   async function transfersWrite(url, init) {
     var r = await writeFetch(url, init);
     if (r.status !== 400 && r.status !== 404) return r;
-    var t = ''; try { t = await r.clone().text(); } catch (e) {}
+    var t = ''; try { t = await r.clone().text(); } catch(e){ _swallow(e); }
     if (!/receive_date/.test(t)) return r;
     S.rxMissing = true;
     if (!_rxWarned) {
@@ -4226,7 +4239,7 @@ async function _loadAccountsFromCloud(){
         });
       }
     }
-  }catch(e2){}
+  }catch(e2){ _swallow(e2); }
 }
 
 // Tải ngưỡng cảnh báo (threshold) từ cloud — KHÔNG dùng localStorage
@@ -4245,19 +4258,19 @@ async function _loadThresholdFromCloud(){
         _applyThresholdToUI();
       }
     }
-  }catch(e){}
+  }catch(e){ _swallow(e); }
 }
 
 // Áp threshold hiện hành vào các ô hiển thị + input trong trang Cài đặt
 function _applyThresholdToUI(){
   _thrFillUI();
-  try{ if(typeof renderBVPH==='function') renderBVPH(); }catch(e){}
-  try{ if(typeof renderBC==='function') renderBC(); }catch(e){}
-  try{ if(typeof renderTQ==='function') renderTQ(); }catch(e){}
+  try{ if(typeof renderBVPH==='function') renderBVPH(); }catch(e){ _swallow(e); }
+  try{ if(typeof renderBC==='function') renderBC(); }catch(e){ _swallow(e); }
+  try{ if(typeof renderTQ==='function') renderTQ(); }catch(e){ _swallow(e); }
 }
 function _thrFillUI(){
   var _lm=document.getElementById('threshold-low-mode'); if(_lm) _lm.value = threshold.lowMode==='qty' ? 'qty' : 'months';
-  try{ _thrLowModeUI(); }catch(e){}
+  try{ _thrLowModeUI(); }catch(e){ _swallow(e); }
   // [id ô nhập, id nhãn "hiện:", khoá trong threshold, mặc định]
   _THR_FIELDS.forEach(function(f){
     var v = (threshold[f[2]] != null) ? threshold[f[2]] : f[3];
@@ -4314,7 +4327,7 @@ async function saveDeadlineCfg(){
   try{
     await _tkSettingsPut('report_deadline', v);
     DEADLINE_CFG = Object.assign({}, DEADLINE_DEFAULT, v); _dlLoadedAt = Date.now();
-    try{ renderTQ(); }catch(e){}
+    try{ renderTQ(); }catch(e){ _swallow(e); }
     toast(v.enabled ? ('✓ Đã lưu hạn nộp: tháng → ngày '+md+' tháng sau; quý → ngày '+qd+(v.autoLock?' · tự khoá khi quá hạn':'')) : '✓ Đã tắt hạn nộp báo cáo','var(--success)');
   }catch(e){ toast('❌ Chưa lưu được: '+(e.message||e),'var(--danger)'); }
 }
@@ -4344,7 +4357,7 @@ async function downloadBackup(){
     var cat = await _bkFetchAll('catalog?order=drug,lot');
     var tr = await _bkFetchAll('transfers?period=like.'+encodeURIComponent(y)+'-*&order=period&select=*');
     var pts = []; try{ pts = await _bkFetchAll('patients?select=*'); }catch(eP){ pts = (typeof BN_DATA!=='undefined') ? BN_DATA : []; }
-    var cp = []; try{ cp = await _bkFetchAll('cap_phat?select=*'); }catch(eC){}
+    var cp = []; try{ cp = await _bkFetchAll('cap_phat?select=*'); }catch(eC){ _swallow(eC); }
     var wb=XLSX.utils.book_new();
     var add=function(name, head, rows){ var ws=XLSX.utils.aoa_to_sheet([head].concat(rows)); XLSX.utils.book_append_sheet(wb, ws, name); };
     add('Bao cao '+y, ['Kỳ','Đơn vị','Phân loại','Tên thuốc','Số lô','Hạn dùng','Tồn đầu','Mua về/Tỉnh cấp','Nhập nguồn khác','Nhập ĐC','Thừa','Sử dụng','Xuất TCL/ĐC','Xuất tỉnh khác','Hỏng/HH','Tồn cuối','Đã khoá'],
@@ -4431,7 +4444,7 @@ async function checkSupabase(){
   var result = await Promise.race([fetchPr, timeout]);
   _supaOnline = !!(result && result.status >= 200 && result.status < 300);
   _updateCloudStatus();
-  if(_supaOnline){ try{ _loadUnitsTree(); }catch(e){} try{ loadCapPhat(); }catch(e){} try{ _loadThresholdFromCloud(); }catch(e){} try{ _loadAccountsFromCloud().then(function(){ if(!currentUser){ try{ fillLoginUnits(); }catch(e){} } }); }catch(e){} }  // tải cây tổ chức + cấp phát + ngưỡng + tài khoản khi online
+  if(_supaOnline){ try{ _loadUnitsTree(); }catch(e){ _swallow(e); } try{ loadCapPhat(); }catch(e){ _swallow(e); } try{ _loadThresholdFromCloud(); }catch(e){ _swallow(e); } try{ _loadAccountsFromCloud().then(function(){ if(!currentUser){ try{ fillLoginUnits(); }catch(e){ _swallow(e); } } }); }catch(e){ _swallow(e); } }  // tải cây tổ chức + cấp phát + ngưỡng + tài khoản khi online
   if(_supaOnline && currentUser && currentUser.role==='donvi'){
     setTimeout(checkPendingTransfers, 500);
   }
@@ -4461,9 +4474,9 @@ async function _autoLoadOnLogin(){
   if(!periodKey) return;
   if(!_supaOnline) return;
   try{
-    try{ await _loadAccountsFromCloud(); }catch(eAcc){}
-    try{ await _loadUnitInfo(); }catch(eUi){}
-    try{ await _loadDeadlineCfg(true); }catch(eDl){}
+    try{ await _loadAccountsFromCloud(); }catch(eAcc){ _swallow(eAcc); }
+    try{ await _loadUnitInfo(); }catch(eUi){ _swallow(eUi); }
+    try{ await _loadDeadlineCfg(true); }catch(eDl){ _swallow(eDl); }
     // settings: noUsagePeriods + deletedRows (song song)
     var _blobKeys = ['noUsagePeriods','deletedRows'];
     var _blobRes = await Promise.all(_blobKeys.map(function(k){
@@ -4478,8 +4491,8 @@ async function _autoLoadOnLogin(){
     updateSaveBtnUI();
 
     // Bệnh nhân — chỉ từ bảng patients (KHÔNG fallback settings cũ)
-    try{ await _loadPatientsFromTable(); }catch(e2){}
-    try{ _renderRegimenChart(); }catch(e){}
+    try{ await _loadPatientsFromTable(); }catch(e2){ _swallow(e2); }
+    try{ _renderRegimenChart(); }catch(e){ _swallow(e); }
     var bnPage = document.getElementById('page-bn');
     if(bnPage && bnPage.classList.contains('active')){
       _fillBnFilters();
@@ -4597,7 +4610,7 @@ async function saveToSupabase(periodKey, opts){
       });
       var _t = _res.ok ? '' : await _res.text();
       if(_res.ok && _secOn){
-        try{ (await _res.json() || []).forEach(function(x){ _savedTs[_keyDb(x)] = x.edited_at || null; }); }catch(_e){}
+        try{ (await _res.json() || []).forEach(function(x){ _savedTs[_keyDb(x)] = x.edited_at || null; }); }catch(_e){ _swallow(_e); }
       }
       return {ok:_res.ok, status:_res.status, text:_t};
     };
@@ -4612,7 +4625,7 @@ async function saveToSupabase(periodKey, opts){
       });
       if(!_res.ok){ var _tn = await _res.text(); return {ok:false, status:_res.status, text:_tn}; }
       var _got = {};
-      try{ (await _res.json() || []).forEach(function(x){ var k = _keyDb(x); _got[k] = 1; _savedTs[k] = x.edited_at || null; }); }catch(_e){}
+      try{ (await _res.json() || []).forEach(function(x){ var k = _keyDb(x); _got[k] = 1; _savedTs[k] = x.edited_at || null; }); }catch(_e){ _swallow(_e); }
       arr.forEach(function(x){ if(!_got[_keyDb(x)]) _conflicts.push(x); });
       return {ok:true};
     };
@@ -4736,19 +4749,19 @@ async function saveToSupabase(periodKey, opts){
                    + (_conflicts.length > 3 ? ' và '+(_conflicts.length-3)+' dòng khác' : '');
         toast('⚠ '+_conflicts.length+' dòng vừa được NGƯỜI KHÁC sửa nên chưa ghi đè: '+_names
               +'. Đã tải số mới nhất — kiểm tra rồi nhập lại nếu cần.', 'var(--warning)');
-        try{ renderBVPH(); }catch(_e){} try{ renderBC(); }catch(_e){} try{ renderDrugTable(); }catch(_e){}
+        try{ renderBVPH(); }catch(_e){ _swallow(_e); } try{ renderBC(); }catch(_e){ _swallow(_e); } try{ renderDrugTable(); }catch(_e){ _swallow(_e); }
       }
     }
 
     // Kỳ vừa có dữ liệu → kỳ kế tiếp không còn là "kỳ đầu tiên" của các đơn vị này: bỏ cache để tính lại
-    try{ rows.forEach(function(x){ var nk = _nextPeriodKey(x.period); if(nk) delete _prevDataUnits[nk]; }); }catch(e){}
+    try{ rows.forEach(function(x){ var nk = _nextPeriodKey(x.period); if(nk) delete _prevDataUnits[nk]; }); }catch(e){ _swallow(e); }
     // Vừa lưu/sửa kỳ này → tồn cuối có thể đã đổi → LAN tồn đầu xuống các kỳ sau.
     try{
       if(typeof _scheduleCascade === 'function'){
         var _perSet = {}; rows.forEach(function(x){ (_perSet[x.period] = _perSet[x.period] || []).push(x.unitId); });
         Object.keys(_perSet).forEach(function(pk){ _scheduleCascade(pk, _perSet[pk]); });
       }
-    }catch(e){}
+    }catch(e){ _swallow(e); }
 
     // ── GHI METADATA (lockedPeriods + catalog) — BỎ QUA khi skipMeta=true (lưu nháp nhanh) ──
     // lockedPeriods chỉ thay đổi khi chốt/mở báo cáo; catalog chỉ đổi khi admin sửa danh mục.
@@ -4798,14 +4811,14 @@ async function _saveSupaCatalog(){
     body:body
   });
   if(!upRes.ok){
-    var upTxt = ''; try{ upTxt = await upRes.text(); }catch(e){}
+    var upTxt = ''; try{ upTxt = await upRes.text(); }catch(e){ _swallow(e); }
     // CHỈ khi bảng thiếu ràng buộc UNIQUE(drug,lot,exp) mới POST thường. Lỗi khác (quyền, phiên, dữ liệu)
     // mà POST thường sẽ sinh dòng danh mục trùng (BIZ-10) → báo lỗi.
     if(/42P10|no unique or exclusion constraint/i.test(upTxt)){
       var insRes = await fetch(SUPA_URL+'/rest/v1/catalog', {method:'POST', headers:hdPost, body:body});
       if(!insRes.ok) console.warn('Lưu catalog: '+insRes.status);
     } else {
-      var upMsg = upTxt; try{ upMsg = JSON.parse(upTxt).message || upTxt; }catch(e){}
+      var upMsg = upTxt; try{ upMsg = JSON.parse(upTxt).message || upTxt; }catch(e){ _swallow(e); }
       toast('❌ Chưa lưu được danh mục thuốc: '+String(upMsg).slice(0,140),'var(--danger)');
     }
   }
@@ -4901,10 +4914,10 @@ async function loadFromSupabase(periodKey, silent){
     ];
     // Phiếu điều chuyển đã xác nhận của kỳ — cần cho phép TRIỆT TIÊU điều chuyển nội bộ ở các bảng
     // tổng hợp. Tải SONG SONG và CHỜ xong trước khi vẽ (bản cũ không chờ → lần vẽ đầu Nhập/Xuất bị thổi phồng).
-    var _txPromise = (!silent || _printTransfersPeriod !== periodKey) ? _cacheTransfers(periodKey).catch(function(){}) : null;
+    var _txPromise = (!silent || _printTransfersPeriod !== periodKey) ? _cacheTransfers(periodKey).catch(_swallow) : null;
     var _pdP = _loadPrevDataUnits(periodKey);
     var _results = await Promise.all(_fetchPromises);
-    try{ await _pdP; }catch(e){}
+    try{ await _pdP; }catch(e){ _swallow(e); }
     var r = _results[0], _dc2RParallel = _results[1], srParallel = _results[2], crParallel = _results[3];
     if(_txPromise) await _txPromise;
 
@@ -4939,15 +4952,15 @@ async function loadFromSupabase(periodKey, silent){
       try{
         var _sv0 = srParallel && srParallel.ok ? await srParallel.json() : [];
         if(!silent && _sv0 && _sv0.length && _sv0[0].value){ lockedPeriods = _blobClone(_sv0[0].value); _snapBlob('lockedPeriods', lockedPeriods); }
-      }catch(eL){}
+      }catch(eL){ _swallow(eL); }
       // Kỳ chưa có số liệu nào mà đã quá hạn → tự khoá (đây đúng là trường hợp cần khoá nhất)
-      try{ if(p.type !== 'year') _applyDeadlineAutoLock(periodKey).catch(function(e){ console.warn('[hạn nộp]', e); }); }catch(eDl){}
+      try{ if(p.type !== 'year') _applyDeadlineAutoLock(periodKey).catch(function(e){ console.warn('[hạn nộp]', e); }); }catch(eDl){ _swallow(eDl); }
       if(!silent && crParallel && crParallel.ok){
         try{
           var _cd0 = await crParallel.json();
           if(_cd0.length){ var _sc0={}; catalogData = _cd0.filter(function(c){ var k=c.drug+'|'+c.lot+'|'+(c.exp||''); if(_sc0[k]) return false; _sc0[k]=1; return true; }); }
           fillDrugSelects();
-        }catch(eC){}
+        }catch(eC){ _swallow(eC); }
       }
       fullRender();
       updateSaveBtnUI();
@@ -4976,7 +4989,7 @@ async function loadFromSupabase(periodKey, silent){
     var _keepD = function(x){ return (_keep(x) || !!x._dirty) && !x._agg; };
     bcData   = bcData.filter(_keepD).concat(newBc);
     bvphData = bvphData.filter(_keepD).concat(newBvph);
-    try{ _reclassifyRows(); }catch(eRc){}
+    try{ _reclassifyRows(); }catch(eRc){ _swallow(eRc); }
 
     // ─── ROLLOVER SAU MERGE — bù các đơn vị chưa có data (vd BVPH khi admin xem) ───
     if(p.type !== 'year'){
@@ -5008,7 +5021,7 @@ async function loadFromSupabase(periodKey, silent){
       }
     }
     // Hạn nộp: kỳ đã quá hạn → tự khoá báo cáo của đơn vị (không chặn luồng nạp)
-    try{ if(p.type !== 'year') _applyDeadlineAutoLock(periodKey).catch(function(e){ console.warn('[hạn nộp]', e); }); }catch(eDl){}
+    try{ if(p.type !== 'year') _applyDeadlineAutoLock(periodKey).catch(function(e){ console.warn('[hạn nộp]', e); }); }catch(eDl){ _swallow(eDl); }
 
     // catalog — đã fetch song song ở trên (chỉ khi !silent), giờ chỉ xử lý kết quả
     if(!silent && crParallel){
@@ -5035,7 +5048,7 @@ async function loadFromSupabase(periodKey, silent){
     if(!silent) toast('✓ Đã tải '+rows.length+' dòng từ cloud (kỳ '+_keyToLabel(periodKey)+')','#27ae60');
     // Tự động tính lại dc2 kho chính từ Supabase sau mỗi lần load
     // (kể cả silent/auto-refresh) để bvph thấy đúng Xuất TCL mà không cần bấm nút
-    if(!silent || _dataChanged){ try{ if(typeof _scheduleDc2Sync==='function') _scheduleDc2Sync(periodKey); }catch(e){} }
+    if(!silent || _dataChanged){ try{ if(typeof _scheduleDc2Sync==='function') _scheduleDc2Sync(periodKey); }catch(e){ _swallow(e); } }
 
     // Dữ liệu vừa về → bảng "Điều chuyển thuốc trong kỳ" phải tính lại cột Đối chiếu.
     // Nếu không, bảng đã render lúc bvphData/bcData còn rỗng sẽ kẹt ở "Chưa khớp"
@@ -5044,9 +5057,9 @@ async function loadFromSupabase(periodKey, silent){
       var _tqEl = document.getElementById('tq-transfer-table');
       if(_tqEl && _tqEl.offsetParent !== null && typeof _renderTQTransfersCached === 'function'){
         _tqTransferCache = null;
-        _renderTQTransfersCached().catch(function(){});
+        _renderTQTransfersCached().catch(_swallow);
       }
-    }catch(e){}
+    }catch(e){ _swallow(e); }
   }catch(e){
     if(!silent){
       var _m=(e&&e.message||'')+'';
@@ -5091,13 +5104,13 @@ function _aggQuarterRows(rows, qk){
 }
 function _buildQuarterAgg(qk){
   if(!_isQKey(qk)) return 0;
-  try{ _reclassifyRows(); }catch(e){}
+  try{ _reclassifyRows(); }catch(e){ _swallow(e); }
   var drop = function(x){ return !(x._agg && x.bcMonth === qk); };
   bvphData = bvphData.filter(drop);
   bcData = bcData.filter(drop);
   var agg = _aggQuarterRows(bvphData.concat(bcData), qk);
   agg.forEach(function(a){ bcData.push(a); });
-  try{ _reclassifyRows(); }catch(e){}
+  try{ _reclassifyRows(); }catch(e){ _swallow(e); }
   return agg.length;
 }
 // Dòng của một kỳ + phân loại cho IN / EXCEL (tải từ cloud). Kỳ quý:
@@ -5218,12 +5231,12 @@ async function _loadUnitsTree(){
       if(currentUser){
         var _f = document.getElementById('filter-unit-bc');
         if(_f){ _fillUnitScopeSelect(_f, {includeAll:true}); if(currentUser.role!=='admin' && currentUser.unitId) _f.value = currentUser.unitId; }
-        try{ _regateHubUI(); }catch(e3){}   // cây đã về → hub hoá lại tab + dropdown đơn vị con
+        try{ _regateHubUI(); }catch(e3){ _swallow(e3); }   // cây đã về → hub hoá lại tab + dropdown đơn vị con
         if(typeof fullRender==='function') fullRender();
         // Cây về SAU khi đã đăng nhập → phạm vi (unit_id) lúc nạp đầu có thể rỗng/sai → nạp lại 1 lần
         if(!window._treeReloadDone && _supaOnline){
           window._treeReloadDone = true;
-          setTimeout(function(){ try{ var _pk=_currentPeriodKey(); if(_pk && currentUser) loadFromSupabase(_pk, true); }catch(e4){} }, 300);
+          setTimeout(function(){ try{ var _pk=_currentPeriodKey(); if(_pk && currentUser) loadFromSupabase(_pk, true); }catch(e4){ _swallow(e4); } }, 300);
         }
       }
     }catch(e2){ console.warn('[_loadUnitsTree] vẽ lại lỗi:', e2); }
@@ -5333,7 +5346,7 @@ function _visibleUnitIds(){
 // Dùng để lọc các trang (tài khoản, bệnh nhân...) chỉ hiện dữ liệu trong phạm vi.
 function _normUnitName(x){
   var s=String(x||'').replace(/ /g,' ').replace(/\s+/g,' ').trim().toLowerCase();
-  try{ s=s.normalize('NFD').replace(/\p{Diacritic}/gu,''); }catch(e){}
+  try{ s=s.normalize('NFD').replace(/\p{Diacritic}/gu,''); }catch(e){ _swallow(e); }
   return s;
 }
 function _myScopeNameSet(){
@@ -5372,7 +5385,7 @@ function _uid(x){
       var _cr = (typeof _currentRootId==='function') ? _currentRootId() : null;
       var _cn = _cr ? UNIT_BY_ID[_cr] : null;
       if(_cn && _cn.utype!=='kho_tq' && _cn.utype!=='kho_mien' && (_r==='admin' || canViewUnit(_cr))) return _cr;
-    }catch(e){}
+    }catch(e){ _swallow(e); }
     if(_r === 'admin') return unitIdByName(BVPH) || _dmTinhId();
     return _dmTinhId() || unitIdByName(BVPH);
   }
@@ -5744,8 +5757,8 @@ async function _saveSettingsDiff(key, ram){
   var rr = await fetch(SUPA_URL+'/rest/v1/rpc/settings_merge', {method:'POST', headers:hdJ,
     body: JSON.stringify({p_key:key, p_set:d.set, p_del:d.del})});
   if(rr.ok){ _SETTINGS_MERGE_RPC = true; _snapBlob(key, ram); return true; }
-  var t0 = ''; try{ t0 = await rr.text(); }catch(e){}
-  var m0 = t0; try{ m0 = JSON.parse(t0).message || t0; }catch(e){}
+  var t0 = ''; try{ t0 = await rr.text(); }catch(e){ _swallow(e); }
+  var m0 = t0; try{ m0 = JSON.parse(t0).message || t0; }catch(e){ _swallow(e); }
   if(rr.status === 404 || /PGRST202/.test(t0)) throw new Error('Máy chủ chưa cập nhật (thiếu settings_merge) — báo quản trị viên');
   throw new Error(String(m0).slice(0,200));
 }
@@ -5797,7 +5810,7 @@ var _lastPL = null;
 function onPLChange(){
   var pl = _selPL();
   var prevPL = _lastPL; _lastPL = pl;
-  try{ localStorage.setItem('tl_sel_pl', pl); }catch(e){}
+  try{ localStorage.setItem('tl_sel_pl', pl); }catch(e){ _swallow(e); }
   var mEl = document.getElementById('sel-month');
   // Rời Hàng 1 (đang ở quý) → Hàng 2 / Tất cả mặc định xem theo THÁNG: tháng hiện tại nếu thuộc quý đó,
   // không thì tháng cuối quý. (Muốn xem tổng hợp quý thì chọn lại Quý ở ô kỳ.)
@@ -5810,7 +5823,7 @@ function onPLChange(){
   if(pl === 'h1' && mEl && /^\d{2}$/.test(mEl.value)){
     // Hàng 1 báo cáo theo QUÝ → tự chuyển sang quý chứa tháng đang xem
     mEl.value = 'Q' + Math.ceil(parseInt(mEl.value,10)/3);
-    try{ toast('Hàng 1 báo cáo theo quý → chuyển sang '+_keyToLabel(_currentPeriodKey()),'#1a5276'); }catch(e){}
+    try{ toast('Hàng 1 báo cáo theo quý → chuyển sang '+_keyToLabel(_currentPeriodKey()),'#1a5276'); }catch(e){ _swallow(e); }
   }
   onGlobalMonthChange();
 }
@@ -6056,7 +6069,7 @@ function showLockManager(){
       await saveToSupabase(periodKey,{skipMeta:false});
 
       // 5. Cascade tồn đầu kỳ sau
-      try{ if(typeof _scheduleCascade==='function') _scheduleCascade(periodKey); }catch(e3){}
+      try{ if(typeof _scheduleCascade==='function') _scheduleCascade(periodKey); }catch(e3){ _swallow(e3); }
 
       // 6. Lưu lockedPeriods lên cloud
       await _saveLockedPeriodsToCloud();
@@ -6067,7 +6080,7 @@ function showLockManager(){
       try{
         var _junkN = await _cleanTransferJunk(periodKey);
         if(_junkN > 0) console.log('Đã dọn '+_junkN+' bản ghi tạm của kỳ '+periodKey);
-      }catch(eJ){}
+      }catch(eJ){ _swallow(eJ); }
 
       renderBVPH(); renderBC(); renderTQ();
       updateSaveBtnUI(); updateLockedUI();
@@ -6103,7 +6116,7 @@ function showLockManager(){
         var arr = (u===BVPH) ? bvphData : bcData;
         arr.filter(function(r){return r.bcMonth===periodKey && (u===BVPH || r.unit===u);}).forEach(function(r){ r.locked=true; r.editing=false; r.openLocked=true; });
       } else {
-        if(lockedPeriods[key]){ unlockedCount++; try{ _sendUnlockNotification(periodKey, u); }catch(e){} }
+        if(lockedPeriods[key]){ unlockedCount++; try{ _sendUnlockNotification(periodKey, u); }catch(e){ _swallow(e); } }
         delete lockedPeriods[key]; _lockDelId(periodKey, u);
         var arr2 = (u===BVPH) ? bvphData : bcData;
         arr2.filter(function(r){return r.bcMonth===periodKey && (u===BVPH || r.unit===u);}).forEach(function(r){ r.locked=false; r.openLocked=false; });
@@ -6132,7 +6145,7 @@ function showLockManager(){
       try{
         var _lkIds = checks.filter(function(c){ return c.checked; }).map(function(c){ return _uid(c.dataset.unit); }).filter(Boolean);
         if(typeof _scheduleCascade==='function') _scheduleCascade(periodKey, _lkIds.length ? _lkIds : null);
-      }catch(eC){}
+      }catch(eC){ _swallow(eC); }
     }
     renderBVPH(); renderBC(); renderTQ();
     updateSaveBtnUI(); updateLockedUI();
@@ -6158,7 +6171,7 @@ function showLockManager(){
         Object.keys(lockedPeriods).forEach(function(k){
           if(k.indexOf(periodKey+'_')!==0) return;
           var un = k.slice(periodKey.length+1);
-          try{ _sendUnlockNotification(periodKey, un==='bvph' ? BVPH : un); }catch(e){}
+          try{ _sendUnlockNotification(periodKey, un==='bvph' ? BVPH : un); }catch(e){ _swallow(e); }
           delete lockedPeriods[k];
         });
         bvphData.concat(bcData).forEach(function(r){ if(r.bcMonth===periodKey){ r.locked=false; r.openLocked=false; } });
@@ -6243,7 +6256,7 @@ async function _applyDeadlineAutoLock(pk){
     if(r.bcMonth===pk && (isB || r.unit===currentUser.unit || r.unitId===currentUser.unitId)){ r.locked=true; r.editing=false; r.openLocked=true; }
   });
   var ok = await _saveLockedPeriodsToCloud();
-  try{ renderBVPH(); renderBC(); updateSaveBtnUI(); updateLockedUI(); }catch(e){}
+  try{ renderBVPH(); renderBC(); updateSaveBtnUI(); updateLockedUI(); }catch(e){ _swallow(e); }
   if(ok) toast('🔒 Kỳ '+_keyToLabel(pk)+' đã quá hạn nộp ('+_fmtDl(_deadlineOf(pk))+') — báo cáo tự khoá. Cần sửa: liên hệ quản trị viên mở lại.','var(--warning)');
 }
 
@@ -6547,12 +6560,12 @@ function _loadPrevDataUnits(periodKey){
 function _unitHasPrevData(unitRole, periodKey){
   if(!_isPeriodKey(periodKey)) return false;
   var set = _prevDataUnits[periodKey];
-  if(!set){ try{ _loadPrevDataUnits(periodKey); }catch(e){} return true; }
+  if(!set){ try{ _loadPrevDataUnits(periodKey); }catch(e){ _swallow(e); } return true; }
   var uid = null;
   try{
     if(unitRole === 'bvph' || unitRole === BVPH) uid = _currentRootId();
     else uid = _isUuid(unitRole) ? unitRole : _uid(unitRole);
-  }catch(e){}
+  }catch(e){ _swallow(e); }
   return !!(uid && set[uid]);
 }
 
@@ -6569,7 +6582,7 @@ function _hasEarlierLockedPeriod(unitRole, periodKey){
   // 'bvph' = KHO RIÊNG của node đang xem → ở bản đa tỉnh khóa lưu theo TÊN đơn vị
   var _altTok = null;
   if(unitRole === 'bvph' || unitRole === BVPH){
-    try{ var _rid0 = _currentRootId(); _altTok = _rid0 ? unitNameById(_rid0) : null; }catch(e){}
+    try{ var _rid0 = _currentRootId(); _altTok = _rid0 ? unitNameById(_rid0) : null; }catch(e){ _swallow(e); }
   }
   for(var k in lockedPeriods){
     if(!lockedPeriods[k]) continue;
@@ -7007,7 +7020,7 @@ function _parseCatalogCSV(csvText){
   renderCatalog();
   fillDrugSelects();
   saveLocalCache(); // (no-op — không lưu offline)
-  if(_supaOnline) _saveSupaCatalog().catch(function(){});
+  if(_supaOnline) _saveSupaCatalog().catch(_swallow);
 
   var msg = '✓ Đã thêm '+added+' thuốc vào danh mục';
   if(skipped) msg += ' | Bỏ qua: '+skipped;
@@ -7237,7 +7250,7 @@ function delCatalog(i){
     renderCatalog();
     fillDrugSelects();
     saveLocalCache();
-    if(_supaOnline) _saveSupaCatalog().catch(function(){});
+    if(_supaOnline) _saveSupaCatalog().catch(_swallow);
     toast('Đã xóa lô khỏi danh mục','var(--danger)');
   });
 }
@@ -7383,7 +7396,7 @@ function editCatalog(i){
     renderCatalog();
     fillDrugSelects();
     saveLocalCache();
-    if(_supaOnline) _saveSupaCatalog().catch(function(){});
+    if(_supaOnline) _saveSupaCatalog().catch(_swallow);
     toast('✓ Đã cập nhật lô: '+item.drug+' — '+newLot,'var(--success)');
   };
 
@@ -7706,7 +7719,7 @@ var _SEC_V2 = false;          // true = đang có phiên máy chủ
 var _secRenewTimer = null, _secRenewP = null;
 function _secSetSession(tok){
   window.__appSess = tok || null; _SEC_V2 = !!tok;
-  try{ window.__sbClearCache && window.__sbClearCache(); }catch(e){}
+  try{ window.__sbClearCache && window.__sbClearCache(); }catch(e){ _swallow(e); }
   clearInterval(_secRenewTimer); _secRenewTimer = null;
   if(tok) _secRenewTimer = setInterval(function(){ window._secRenew(); }, 2*3600*1000);   // phiên 12h, gia hạn mỗi 2h
 }
@@ -7747,7 +7760,7 @@ window._secRenew = function(){
 function _secEndSession(){
   var tok = window.__appSess;
   _secSetSession(null);
-  if(tok){ try{ _rpc('end_session', { p_token: tok }).catch(function(){}); }catch(_e){} }
+  if(tok){ try{ _rpc('end_session', { p_token: tok }).catch(_swallow); }catch(_e){ _swallow(_e); } }
 }
 
 // Dịch mã lỗi RPC → câu tiếng Việt
@@ -7781,7 +7794,7 @@ function _friendlyErr(msg){
   var t = String(msg == null ? '' : msg);
   var raw = t;
   var mj = t.match(/\{[\s\S]*\}/);
-  if(mj){ try{ var o = JSON.parse(mj[0]); if(o && o.message) t = t.slice(0, mj.index) + o.message + t.slice(mj.index + mj[0].length); }catch(e){} }
+  if(mj){ try{ var o = JSON.parse(mj[0]); if(o && o.message) t = t.slice(0, mj.index) + o.message + t.slice(mj.index + mj[0].length); }catch(e){ _swallow(e); } }
   if(/_ident_chars_chk/.test(t)) t = t.replace(/new row for relation.*$/, 'tên thuốc / số lô / hạn dùng / tên đơn vị không được chứa các ký tự < > " \' `');
   else if(/PGRST202|Could not find the function|PGRST205|Could not find the table/.test(t)) t = t.replace(/[\s\S]*$/, 'máy chủ chưa được cập nhật — báo quản trị viên');
   else if(/Failed to fetch|NetworkError/i.test(t)) t = t.replace(/(mạng lỗi:\s*)?[^:]*(Failed to fetch|NetworkError)[\s\S]*$/i, 'mất kết nối mạng — kiểm tra mạng rồi thử lại');
@@ -7790,7 +7803,7 @@ function _friendlyErr(msg){
     return (rest && rest.trim()) ? rest.trim() : (_ERR_TEXT[c] || c);
   });
   t = t.replace(/\bHTTP (\d{3})\b/g, 'mã $1').replace(/\s+/g, ' ').trim();
-  if(t !== raw) try{ console.warn('[lỗi gốc]', raw); }catch(e){}
+  if(t !== raw) try{ console.warn('[lỗi gốc]', raw); }catch(e){ _swallow(e); }
   return t;
 }
 
@@ -7863,10 +7876,10 @@ function doLogin(){
     _authUser = acc.user; _authPass = '';
     _secSetSession(r0.token);
     // Dữ liệu đọc trước khi đăng nhập bị máy chủ chặn (sql/15) → nạp lại sau khi có phiên
-    try{ _loadAccountsFromCloud(); }catch(e){}
-    try{ _loadUnitsTree(); }catch(e){}
-    try{ loadCapPhat(); }catch(e){}
-    try{ _loadThresholdFromCloud(); }catch(e){}
+    try{ _loadAccountsFromCloud(); }catch(e){ _swallow(e); }
+    try{ _loadUnitsTree(); }catch(e){ _swallow(e); }
+    try{ loadCapPhat(); }catch(e){ _swallow(e); }
+    try{ _loadThresholdFromCloud(); }catch(e){ _swallow(e); }
 
     // Đồng bộ vào ACCOUNTS (không có mật khẩu) để phần còn lại của app dùng
     var _ix = ACCOUNTS.findIndex(function(a){ return a.user === acc.user; });
@@ -7875,7 +7888,7 @@ function doLogin(){
 
     errEl.style.display='none';
     currentUser = acc;
-    try{ var _iu=document.getElementById('info-unit-name'); if(_iu && !_iu.value) _iu.value = (typeof _displayUnit==='function') ? _displayUnit(acc.unit) : acc.unit; }catch(e){}
+    try{ var _iu=document.getElementById('info-unit-name'); if(_iu && !_iu.value) _iu.value = (typeof _displayUnit==='function') ? _displayUnit(acc.unit) : acc.unit; }catch(e){ _swallow(e); }
     document.getElementById('login-screen').style.display='none';
 
     var now = new Date();
@@ -7934,7 +7947,7 @@ async function confirmStartupPeriod() {
     document.getElementById('sb-name').textContent=currentUser.name || _displayUnit(currentUser.unit);
     document.getElementById('sb-role').textContent=ROLE_LABELS[currentUser.role]||currentUser.role;
     
-    try{ var _plLS = localStorage.getItem('tl_sel_pl'); var _plEl = document.getElementById('sel-pl'); if(_plEl && /^(all|h1|h2)$/.test(_plLS||'')) _plEl.value = _plLS; }catch(e){}
+    try{ var _plLS = localStorage.getItem('tl_sel_pl'); var _plEl = document.getElementById('sel-pl'); if(_plEl && /^(all|h1|h2)$/.test(_plLS||'')) _plEl.value = _plLS; }catch(e){ _swallow(e); }
     initApp();
     onGlobalMonthChange();
     if(typeof _startAutoRefresh==='function') _startAutoRefresh();
@@ -8064,7 +8077,7 @@ function doLogout(){
   _secEndSession();                                           // huỷ phiên máy chủ
   _authUser = null; _authPass = '';
   window._treeReloadDone = false; _printTransfers = []; _printTransfersPeriod = '';
-  try{ clearInterval(_autoRefreshTimer); clearInterval(_notifTimer); clearTimeout(window._autoRefreshJitterT); clearTimeout(window._notifJitterT); }catch(_e){}
+  try{ clearInterval(_autoRefreshTimer); clearInterval(_notifTimer); clearTimeout(window._autoRefreshJitterT); clearTimeout(window._notifJitterT); }catch(_e){ _swallow(_e); }
   document.getElementById('app').style.display='none';
   document.getElementById('login-screen').style.display='flex';
   document.getElementById('lp').value='';
@@ -8125,7 +8138,7 @@ function _regateHubUI(){
         bcUnit.appendChild(o);
       });
   } else {
-    try{ _fillChildUnitSelect(bcUnit); }catch(e){}
+    try{ _fillChildUnitSelect(bcUnit); }catch(e){ _swallow(e); }
   }
 }
 
@@ -8175,7 +8188,7 @@ function initApp(){
     var _bh=document.getElementById('sb-brand-h'), _bp=document.getElementById('sb-brand-p');
     if(role==='admin'){ if(_bh)_bh.textContent='Quản trị viên'; if(_bp)_bp.textContent='Hệ thống toàn quốc'; }
     else { var _un=currentUser.unitId?UNIT_BY_ID[currentUser.unitId]:null; if(_bh)_bh.textContent=currentUser.unit||'Đơn vị'; if(_bp)_bp.textContent=_un?_levelLabel(_un.utype):''; }
-  }catch(e){}
+  }catch(e){ _swallow(e); }
   if(fB) fB.style.display='block';
   if(fD) fD.style.display='block';
   if(bvphZone) bvphZone.style.display='block';
@@ -8216,7 +8229,7 @@ function initApp(){
   }
 
   // Fill bộ lọc đơn vị trong bảng báo cáo — ĐỔ TỪ CÂY TỔ CHỨC (theo unit_id + phạm vi)
-  if(!_unitsLoaded && _supaOnline){ try{ _loadUnitsTree(); }catch(e){} }   // cây chưa về → nạp; xong sẽ tự vẽ lại
+  if(!_unitsLoaded && _supaOnline){ try{ _loadUnitsTree(); }catch(e){ _swallow(e); } }   // cây chưa về → nạp; xong sẽ tự vẽ lại
   var fubc=document.getElementById('filter-unit-bc');
   var fubcFixed=document.getElementById('filter-unit-bc-fixed');
   if(fubc){
@@ -8273,13 +8286,13 @@ function initApp(){
         if(_supaOnline){
           // Tải catalog ngay lập tức — không đợi _autoLoadOnLogin
           loadCatalogFromCloud();
-          _autoLoadOnLogin().catch(function(){});
+          _autoLoadOnLogin().catch(_swallow);
           fillDrugSelects();
           initNotifBell();
           // Load BN_DATA cho TẤT CẢ role ngay sau khi Supabase online
           _loadPatientsFromCloud().then(function(){
             _fillBnFilters();
-            try{ if(typeof _vmActive==='function' && _vmActive() && _VM.layer==='bn') renderVNMap(); }catch(e){}
+            try{ if(typeof _vmActive==='function' && _vmActive() && _VM.layer==='bn') renderVNMap(); }catch(e){ _swallow(e); }
             if(currentUser && currentUser.role === 'donvi'){
               // Set filter sau _fillBnFilters để đảm bảo option đã có
               var uSel = document.getElementById('bn-filter-unit');
@@ -8303,7 +8316,7 @@ function initApp(){
       });
     }, 800);
   }, 300); // tăng delay để loadSaved (async) kịp hoàn thành
-  renderTQ();renderDrugTable();renderBVPH();renderBC();renderTP();renderAccounts();try{loadCapPhat();}catch(e){}
+  renderTQ();renderDrugTable();renderBVPH();renderBC();renderTP();renderAccounts();try{loadCapPhat();}catch(e){ _swallow(e); }
 
   // Fill account modal unit select
   var au=document.getElementById('acc-unit');au.innerHTML='';
@@ -8324,7 +8337,7 @@ function nav(page,el){
   if(page==='bc'){renderBVPH();renderBC();}
   if(page==='thuoc'){renderCatalog();renderDrugTable();}
   if(page==='tk')renderAccounts();
-  if(page==='cd'){ _thrFillUI(); _fillUnitInfoUI(); _loadUnitInfo().then(_fillUnitInfoUI); _fillBackupYears(); _loadDeadlineCfg(true).then(_fillDeadlineUI); try{ _thrLockUI(); }catch(e){} _cdTabInit(); }
+  if(page==='cd'){ _thrFillUI(); _fillUnitInfoUI(); _loadUnitInfo().then(_fillUnitInfoUI); _fillBackupYears(); _loadDeadlineCfg(true).then(_fillDeadlineUI); try{ _thrLockUI(); }catch(e){ _swallow(e); } _cdTabInit(); }
   if(page==='bn'){ renderPatientPage(); }
   if(page==='pp'){ ppOpen(); }
 }
@@ -8703,7 +8716,7 @@ async function saveSelfAccount(){
   if(isAdmin() && a.role !== 'admin' && dispInp){
     var nd = dispInp.value.trim();
     if(nd && nd !== a.displayUnit){
-      a.displayUnit = nd; try{ _displayUnitInvalidate(); }catch(_e){}
+      a.displayUnit = nd; try{ _displayUnitInvalidate(); }catch(_e){ _swallow(_e); }
       displayChanged = true;
     } else if(!nd && a.displayUnit){
       // Xóa trống → quay về tên mặc định
@@ -8747,7 +8760,7 @@ async function saveSelfAccount(){
 
   // Đổi tên hiển thị → làm mới TOÀN BỘ giao diện để áp dụng ngay
   if(displayChanged){
-    try{ _refreshAllUnitDisplays(); }catch(e){}
+    try{ _refreshAllUnitDisplays(); }catch(e){ _swallow(e); }
   }
   renderAccounts();
 
@@ -8758,15 +8771,15 @@ async function saveSelfAccount(){
 
 // Làm mới mọi nơi hiển thị tên đơn vị sau khi đổi tên hiển thị
 function _refreshAllUnitDisplays(){
-  try{ if(typeof renderBVPH==='function') renderBVPH(); }catch(e){}
-  try{ if(typeof renderBC==='function') renderBC(); }catch(e){}
-  try{ if(typeof renderTQ==='function') renderTQ(); }catch(e){}
-  try{ if(typeof renderCapPhat==='function') renderCapPhat(); }catch(e){}
-  try{ if(typeof renderPatientTable==='function') renderPatientTable(); }catch(e){}
-  try{ if(typeof renderDuTru==='function') renderDuTru(); }catch(e){}
-  try{ if(typeof _fillBnFilters==='function') _fillBnFilters(); }catch(e){}
-  try{ if(typeof fillLoginUnits==='function') fillLoginUnits(); }catch(e){}
-  try{ if(typeof _fillAdminUnitFilter==='function') _fillAdminUnitFilter(); }catch(e){}
+  try{ if(typeof renderBVPH==='function') renderBVPH(); }catch(e){ _swallow(e); }
+  try{ if(typeof renderBC==='function') renderBC(); }catch(e){ _swallow(e); }
+  try{ if(typeof renderTQ==='function') renderTQ(); }catch(e){ _swallow(e); }
+  try{ if(typeof renderCapPhat==='function') renderCapPhat(); }catch(e){ _swallow(e); }
+  try{ if(typeof renderPatientTable==='function') renderPatientTable(); }catch(e){ _swallow(e); }
+  try{ if(typeof renderDuTru==='function') renderDuTru(); }catch(e){ _swallow(e); }
+  try{ if(typeof _fillBnFilters==='function') _fillBnFilters(); }catch(e){ _swallow(e); }
+  try{ if(typeof fillLoginUnits==='function') fillLoginUnits(); }catch(e){ _swallow(e); }
+  try{ if(typeof _fillAdminUnitFilter==='function') _fillAdminUnitFilter(); }catch(e){ _swallow(e); }
   // Cập nhật sidebar
   if(currentUser){
     var sb=document.getElementById('sb-name');
@@ -9276,7 +9289,7 @@ async function _renderTQTransfersCached(){
       && _tqTransferCache.periodKey === periodKey
       && _tqTransferCache.rootId === _currentRootId()
       && (Date.now() - _tqTransferCache.ts) < 60000){
-    if(el._cacheTs !== _tqTransferCache.ts){ el.innerHTML = _tqTransferCache.html; el._cacheTs = _tqTransferCache.ts; try{ _tqxRender(); }catch(e){} }
+    if(el._cacheTs !== _tqTransferCache.ts){ el.innerHTML = _tqTransferCache.html; el._cacheTs = _tqTransferCache.ts; try{ _tqxRender(); }catch(e){ _swallow(e); } }
     _tqMatchDetail = _tqTransferCache.matchDetail || {};
     return;
   }
@@ -9566,7 +9579,7 @@ function _tqTransferTree(list, makeTable, matchFn){
   function mienOf(id){ var c=chain(id); return c.length>1 ? c[1] : (c[0]||null); }
   _TQX.items = list.map(function(t){
     var f=idOf(t.from_unit), to=idOf(t.to_unit), st='', det=null;
-    try{ det = matchFn(t); _tqMatchDetail[t.id] = det; }catch(e){}
+    try{ det = matchFn(t); _tqMatchDetail[t.id] = det; }catch(e){ _swallow(e); }
     if(t._transit) st='transit';
     else if(t.status!=='confirmed') st='wait';
     else st = (det && det.status==='no') ? 'bad' : 'ok';
@@ -10533,12 +10546,12 @@ function onYearChange(){ onGlobalMonthChange(); }
 
 function onGlobalMonthChange(){
   _selPeriodMemo = null;
-  try{ _lastPL = _selPL(); }catch(e){}
+  try{ _lastPL = _selPL(); }catch(e){ _swallow(e); }
   // Hàng 1 không có báo cáo tháng → chọn tháng khi đang lọc Hàng 1 thì tự chuyển sang quý chứa tháng đó
   try{
     var _mEl0 = document.getElementById('sel-month');
     if(_selPL() === 'h1' && _mEl0 && /^\d{2}$/.test(_mEl0.value)) _mEl0.value = 'Q' + Math.ceil(parseInt(_mEl0.value,10)/3);
-  }catch(e){}
+  }catch(e){ _swallow(e); }
   _tqTransferCache = null;   // đổi kỳ toàn cục → fetch lại bảng điều chuyển
   if(_bulkEditBC){ _bulkEditBC = false; _updateBulkBtn(); }   // đổi kỳ → thoát chế độ Làm báo cáo
   var p = getSelectedPeriod();
@@ -10564,7 +10577,7 @@ function onGlobalMonthChange(){
     var el = document.getElementById(id);
     if(el) el.value = syncVal;
   });
-  try{ fillDrugSelects(); }catch(e){}     // danh sách thuốc ở ô nhập theo phân loại của kỳ (tháng=H2, quý=H1)
+  try{ fillDrugSelects(); }catch(e){ _swallow(e); }     // danh sách thuốc ở ô nhập theo phân loại của kỳ (tháng=H2, quý=H1)
   renderBVPH();
   renderBC();
   renderTP();
@@ -11064,7 +11077,7 @@ function _cpPushReportRows(rows){
     var payload=rows.map(function(r){ return {period:pk, unit:(r.unit===BVPH?'bvph':r.unit), drug:r.drug, lot:r.lot, exp:r.exp||'',
       t0:r.t0||0, n1:r.n1||0, n2:r.n2||0, n3:r.n3||0, n4:r.n4||0, x1:r.x1||0, x2:r.x2||0, x3:r.x3||0, x4:r.x4||0, locked:!!r.locked, bc_month:pk}; });
     fetch(SUPA_URL+'/rest/v1/reports?on_conflict=unit_id,period,phan_loai,drug,lot,exp',{method:'POST',
-      headers:Object.assign({},hd,{'Prefer':'resolution=merge-duplicates,return=minimal'}), body:JSON.stringify(_toDbRows(payload))}).catch(function(){});
+      headers:Object.assign({},hd,{'Prefer':'resolution=merge-duplicates,return=minimal'}), body:JSON.stringify(_toDbRows(payload))}).catch(_swallow);
   }catch(e){ console.warn('pushReportRows',e); }
 }
 function filterCapPhatTable(){
@@ -11095,7 +11108,7 @@ function cpDelByKey(unit, drug, lot, exp){
   function delDecl(){ if(hasDecl){ capPhatData=capPhatData.filter(function(r){ return !km(r); }); saveCapPhat(); } }
   if(!repRows.length){
     if(!hasDecl){ toast('Dòng này không có dữ liệu cấp phát để xóa.','orange'); return; }
-    delDecl(); renderCapPhat(); try{renderBVPH();}catch(e){}
+    delDecl(); renderCapPhat(); try{renderBVPH();}catch(e){ _swallow(e); }
     toast('Đã xóa dòng cấp phát.','var(--success)'); return;
   }
   var sum=repRows.reduce(function(s,r){ return s+(Number(r.n1)||0); },0);
@@ -11105,7 +11118,7 @@ function cpDelByKey(unit, drug, lot, exp){
       delDecl();
       repRows.forEach(function(r){ r.n1=0; r._dirty=true; });
       _cpPushReportRows(repRows);
-      renderCapPhat(); try{renderBVPH();}catch(e){} try{renderBC();}catch(e){} try{renderTP();}catch(e){}
+      renderCapPhat(); try{renderBVPH();}catch(e){ _swallow(e); } try{renderBC();}catch(e){ _swallow(e); } try{renderTP();}catch(e){ _swallow(e); }
       toast('Đã xóa dòng.','var(--success)');
     }, null, 'Xóa dòng');
 }
@@ -11223,7 +11236,7 @@ function cpSubmitFormMulti(){
   }
   if(!recs.length){ toast(errMsg||'Chưa có dòng hợp lệ (cần thuốc, lô, đơn vị, SL > 0).','var(--danger)'); return; }
   recs.forEach(function(r){ capPhatData.push(r); });
-  saveCapPhat(); _cpCloseOverlay(); renderCapPhat(); try{renderBVPH();}catch(e){}
+  saveCapPhat(); _cpCloseOverlay(); renderCapPhat(); try{renderBVPH();}catch(e){ _swallow(e); }
   toast('Đã lưu '+recs.length+' dòng cấp phát.','var(--success)');
 }
 
@@ -11242,7 +11255,7 @@ function cpClearAll(){
   _confirmModal('Xóa / làm trắng cấp phát', body,
     function(){
       capPhatData=(capPhatData||[]).filter(function(r){ return !matchPeriod(r); });
-      saveCapPhat(); renderCapPhat(); try{renderBVPH();}catch(e){}
+      saveCapPhat(); renderCapPhat(); try{renderBVPH();}catch(e){ _swallow(e); }
       toast('Đã xóa '+nCp+' dòng cấp phát ('+perLabel+').','var(--success)');
     },
     null,
@@ -11272,10 +11285,10 @@ function _cpBlankPeriod(perLabel){
         locked:!!r.locked, bc_month:pk}; });
       fetch(SUPA_URL+'/rest/v1/reports?on_conflict=unit_id,period,phan_loai,drug,lot,exp',{method:'POST',
         headers:Object.assign({},hd,{'Prefer':'resolution=merge-duplicates,return=minimal'}),
-        body:JSON.stringify(_toDbRows(rows))}).catch(function(){});
+        body:JSON.stringify(_toDbRows(rows))}).catch(_swallow);
     }catch(e){ console.warn('blankPeriod sync error',e); }
   }
-  renderCapPhat(); try{renderBVPH();}catch(e){} try{renderBC();}catch(e){} try{renderTP();}catch(e){}
+  renderCapPhat(); try{renderBVPH();}catch(e){ _swallow(e); } try{renderBC();}catch(e){ _swallow(e); } try{renderTP();}catch(e){ _swallow(e); }
   toast('Đã làm trắng bảng đối chiếu '+(perLabel||'kỳ này')+'.','var(--success)');
 }
 function cpDownloadTemplate(){
@@ -11416,7 +11429,7 @@ function cpImportExcel(input){
       });
       _keys.forEach(function(k){ capPhatData.push(imp[k]); });
       added=_keys.length;
-      saveCapPhat(); renderCapPhat(); try{renderBVPH();}catch(e2){}
+      saveCapPhat(); renderCapPhat(); try{renderBVPH();}catch(e2){ _swallow(e2); }
       _cpShowImportResult(added, Object.keys(skipDrugs), Object.keys(badUnits), _replaced);
     }catch(err){ toast('Lỗi đọc Excel: '+(err.message||err),'var(--danger)'); }
     input.value='';
@@ -11542,7 +11555,7 @@ async function loadCapPhat(){
               if(old.ok){ var oj=await old.json();
                 if(oj&&oj.length&&Array.isArray(oj[0].value)&&oj[0].value.length) fromOld=oj[0].value;
               }
-            }catch(e){}
+            }catch(e){ _swallow(e); }
             if(fromOld && fromOld.length){
               capPhatData=fromOld;
               // Chỉ xoá bản cũ khi đã chép sang bảng cap_phat thành công — tránh mất dữ liệu
@@ -11550,7 +11563,7 @@ async function loadCapPhat(){
               if(okSave){
                 try{ var hd2=Object.assign({}, _supaHdr, {'Content-Type':'application/json'});
                   await fetch(SUPA_URL+'/rest/v1/settings?key=eq.capPhat',{method:'PATCH',headers:hd2,body:JSON.stringify({value:[]})});
-                }catch(e2){}
+                }catch(e2){ _swallow(e2); }
               }
             } else {
               capPhatData=[];
@@ -11562,7 +11575,7 @@ async function loadCapPhat(){
   } else {
     capPhatData=[]; // offline → không có dữ liệu (không đọc cache)
   }
-  try{ renderCapPhat(); }catch(e){}
+  try{ renderCapPhat(); }catch(e){ _swallow(e); }
 }
 
 /* ============ HẾT MODULE CẤP PHÁT ============ */
@@ -11736,13 +11749,13 @@ async function _syncBVPHDc2ToCloud(periodKey, opts){
     });
 
     if(out.nChange){
-      try{ if(typeof _scheduleCascade==='function') _scheduleCascade(periodKey, [hubId]); }catch(e){}
+      try{ if(typeof _scheduleCascade==='function') _scheduleCascade(periodKey, [hubId]); }catch(e){ _swallow(e); }
     }
     if(_ramChanged){
       var _ae = document.activeElement;
       var _typing = _ae && /^(INPUT|SELECT|TEXTAREA)$/.test(_ae.tagName);
       var _modalOpen = document.querySelector('.modal-overlay.open') || document.querySelector('.app-popup');
-      if(!_typing && !_modalOpen){ try{ renderBVPH(); }catch(e){} }
+      if(!_typing && !_modalOpen){ try{ renderBVPH(); }catch(e){ _swallow(e); } }
     }
   }catch(e){
     _dc2LastRun[rk] = 0;   // lỗi → cho phép thử lại
@@ -11777,7 +11790,7 @@ async function adminSyncXuatTCL(){
     }
     var _res = await _syncBVPHDc2ToCloud(periodKey, {force:true, throwOnError:true});
     var nChange = _res.nChange, report = _res.report;
-    if(nChange){ try{ renderBVPH(); renderBC(); }catch(e){} }
+    if(nChange){ try{ renderBVPH(); renderBC(); }catch(e){ _swallow(e); } }
 
     // 5. Báo cáo kết quả
     if(nChange===0){
@@ -11850,7 +11863,7 @@ function renderBVPH(){
   var _noOwnKho = !!(_r && (_r.utype==='kho_tq' || _r.utype==='kho_mien'));
   if(_z) _z.style.display = (_r && !_noOwnKho) ? 'block' : 'none';
   if(_fB) _fB.style.display = (_r && !_noOwnKho) ? 'block' : 'none';
-  if(_noOwnKho){ try{ updateLockedUI(); }catch(e){} return; }   // không có kho riêng → dừng, khỏi vẽ bảng
+  if(_noOwnKho){ try{ updateLockedUI(); }catch(e){ _swallow(e); } return; }   // không có kho riêng → dừng, khỏi vẽ bảng
   var _T = _reportTitles(_r);
   var _t = document.getElementById('bvph-zone-title-txt'); if(_t) _t.textContent = _T.kho;
   var _ft = document.getElementById('form-bvph-title-txt'); if(_ft) _ft.textContent = _T.form1;
@@ -11879,8 +11892,8 @@ function renderBVPH(){
   }catch(e){ console.warn('[bvph-leaf]', e); }
   checkMismatch();
   updateLockedUI();
-  try{ _updateOpenInputState('bvph'); }catch(e){}
-  try{renderCapPhat();}catch(e){}
+  try{ _updateOpenInputState('bvph'); }catch(e){ _swallow(e); }
+  try{renderCapPhat();}catch(e){ _swallow(e); }
 }
 // ── CHỌN ĐƠN VỊ cho bảng "dòng chi tiết" (thay nút xem đổ phẳng cũ) ──
 //  ''        = chưa chọn → không dựng DOM (cấp Miền/TW có thể hàng chục nghìn dòng)
@@ -11939,7 +11952,7 @@ function _fillBcUnitPick(rootNode, cntByUnit){
   if(sel.value !== (window._bcPickUnit||'')) { window._bcPickUnit=''; sel.value=''; }
 }
 function renderBC(){
-  try{ _reclassifyRows(); }catch(e){}
+  try{ _reclassifyRows(); }catch(e){ _swallow(e); }
   var selUnit = document.getElementById('filter-unit-bc');
   var unitVal = selUnit ? selUnit.value : '__all__';
 
@@ -12007,8 +12020,8 @@ function renderBC(){
   checkMismatch();
   if(!window._inFullRender){ renderTQ(); renderDrugTable(); renderTP(); }
   updateLockedUI();
-  try{ _updateOpenInputState('other'); }catch(e){}
-  if(!window._bcPickOnly){ try{renderCapPhat();}catch(e){} }
+  try{ _updateOpenInputState('other'); }catch(e){ _swallow(e); }
+  if(!window._bcPickOnly){ try{renderCapPhat();}catch(e){ _swallow(e); } }
 }
 
 // ============================================================
@@ -12245,7 +12258,7 @@ function delR(prefix, rowIdx){
       await _rpc('report_row_delete', { p_unit:_delUid, p_period:_delPeriod, p_phan_loai:_delPL||'',
         p_drug:_delDrugName, p_lot:_delLot, p_exp:_delExp });
     }catch(e){
-      var _m = String(e && e.message || e); try{ _m = JSON.parse(_m).message || _m; }catch(_e){}
+      var _m = String(e && e.message || e); try{ _m = JSON.parse(_m).message || _m; }catch(_e){ _swallow(_e); }
       if(_m.indexOf('ERR_HAS_TRANSFER') >= 0) toast('⛔ Không xóa được: ' + _m.replace(/^ERR_HAS_TRANSFER:\s*/, ''), 'var(--danger)');
       else if(_m.indexOf('ERR_LOCKED') >= 0) toast('🔒 ' + _m.replace(/^ERR_LOCKED:\s*/, ''), 'var(--danger)');
       else toast('✕ Chưa xóa được dòng: ' + _m.slice(0,160), 'var(--danger)');
@@ -12322,7 +12335,7 @@ function getReal(prefix, rowIdx){
 function onUnitChange(){
   var unit=document.getElementById('bc-unit').value;
   if(unit===BVPH){
-    toast('Dữ liệu BVPHP sẽ được thêm vào bảng riêng phía trên','#1a5276');
+    toast('Dữ liệu Kho chính sẽ được thêm vào bảng riêng phía trên','#1a5276');
     return;
   }
   // Đồng bộ 2 chiều: bc-unit → filter-unit-bc → onAdminUnitFilterChange
@@ -12401,7 +12414,7 @@ function _markSeenLocal(id){
   try{
     var ks = Object.keys(_notifSeenLocal); if(ks.length > 2000) ks.slice(0, ks.length-2000).forEach(function(k){ delete _notifSeenLocal[k]; });
     localStorage.setItem('_notifSeen', JSON.stringify(_notifSeenLocal));
-  }catch(e){}
+  }catch(e){ _swallow(e); }
 }
 // Tài khoản quản lý (có đơn vị trực thuộc) → các đơn vị con trong nhánh (không gồm mình)
 function _mySubUnitIds(){
@@ -12478,13 +12491,13 @@ async function loadNotifications(){
           (await r2.json()).forEach(function(x){ if(!seenIds[x.id]) notifs.push(x); });
           notifs.sort(function(a,b){ return String(b.created_at||'').localeCompare(String(a.created_at||'')); });
         }
-      }catch(e){}
+      }catch(e){ _swallow(e); }
     }
     // Cập nhật cache — GIỮ NGUYÊN trạng thái notif_read từ server (không override)
     _notifCache = notifs;
     renderNotifPanel(notifs);
     updateNotifBadge(notifs);
-  }catch(e){}
+  }catch(e){ _swallow(e); }
 }
 
 // Render danh sách thông báo
@@ -12641,7 +12654,7 @@ async function markNotifRead(transferId){
     _notifCache = _notifCache.map(function(t){ return t.id==transferId?Object.assign({},t,{notif_read:true}):t; });
     renderNotifPanel(_notifCache);
     updateNotifBadge(_notifCache);
-  }catch(e){}
+  }catch(e){ _swallow(e); }
 }
 
 // Đánh dấu tất cả đã đọc
@@ -12678,7 +12691,7 @@ async function markAllNotifsRead(){
     _notifCache = _notifCache.map(function(t){ return _notifIsMine(t) ? Object.assign({},t,{notif_read:true}) : t; });
     renderNotifPanel(_notifCache);
     updateNotifBadge(_notifCache);
-  }catch(e){}
+  }catch(e){ _swallow(e); }
 }
 
 // Gửi thông báo từ chối đến đơn vị xuất
@@ -12697,7 +12710,7 @@ async function _sendLockNotification(periodKey, unitName) {
         type: 'system_notif', status: 'locked', notif_for: '__admin__', notif_read: false
       }])
     });
-  } catch(e) {}
+  } catch(e){ _swallow(e); }
 }
 
 // Gửi thông báo khi Admin mở khóa cho đơn vị
@@ -12716,7 +12729,7 @@ async function _sendUnlockNotification(periodKey, unitName) {
         type: 'system_notif', status: 'unlocked', notif_for: _toUnit, notif_read: false
       }])
     });
-  } catch(e) {}
+  } catch(e){ _swallow(e); }
 }
 
 // Poll thông báo mới mỗi 60 giây
@@ -12751,11 +12764,11 @@ async function _notifTickBody(){
         var bell = document.getElementById('notif-bell-btn');
         if(bell){ bell.style.animation='pulse 1s 3'; setTimeout(function(){ if(bell) bell.style.animation=''; }, 3000); }
         // Làm mới toàn bộ cache từ server → updateNotifBadge sẽ đếm chính xác
-        try{ await loadNotifications(); }catch(e){}
+        try{ await loadNotifications(); }catch(e){ _swallow(e); }
         // Đơn vị tuyến: nếu có phiếu điều chuyển mới → hiện popup xác nhận
-        try{ checkPendingTransfers(); }catch(e){}
+        try{ checkPendingTransfers(); }catch(e){ _swallow(e); }
       }
-    }catch(e){}
+    }catch(e){ _swallow(e); }
 
     // Đồng bộ danh sách bệnh nhân — nặng hơn, chỉ chạy mỗi 3 chu kỳ (~45s)
     // Đọc từ bảng patients (cột riêng). Các role chỉ đọc, không ghi đè nhau.
@@ -12771,7 +12784,7 @@ async function _notifTickBody(){
             if(!b.unit  && b.donVi) b.unit  = b.donVi;
             if(!b.donVi && b.unit)  b.donVi = b.unit;
           });
-          try{ _renderRegimenChart(); }catch(e){}
+          try{ _renderRegimenChart(); }catch(e){ _swallow(e); }
           var bnPage = document.getElementById('page-bn');
           if(bnPage && bnPage.classList.contains('active')){
             _fillBnFilters();
@@ -12779,7 +12792,7 @@ async function _notifTickBody(){
             renderDuTru();
           }
         }
-      }catch(ep){}
+      }catch(ep){ _swallow(ep); }
     }
 }
 
@@ -13098,11 +13111,11 @@ function _showPendingTransferPopup(transfers, myUnit, periodKey){
               + ' ngày ' + _fmtDate(_rxDate) + '</span>';
             toast('✓ Đã xác nhận nhận thuốc từ Kho chính','var(--success)');
             _tqTransferCache = null;   // bảng ĐC tính lại cột Đối chiếu
-            try{ loadNotifications(); }catch(e){}
+            try{ loadNotifications(); }catch(e){ _swallow(e); }
             try{
               var _tqE2 = document.getElementById('tq-transfer-table');
-              if(_tqE2 && _tqE2.offsetParent !== null) _renderTQTransfersCached().catch(function(){});
-            }catch(e){}
+              if(_tqE2 && _tqE2.offsetParent !== null) _renderTQTransfersCached().catch(_swallow);
+            }catch(e){ _swallow(e); }
             return;
           }
 
@@ -13212,10 +13225,10 @@ function _showPendingTransferPopup(transfers, myUnit, periodKey){
 
           // Nếu bvph xác nhận nhận tinh từ đơn vị → cập nhật dc2 kho chính
           if((myUnit===BVPH||myUnit==='bvph') && transfer.type==='dc3_to_tinh'){
-            try{ if(typeof _scheduleDc2Sync==='function') _scheduleDc2Sync(txPeriod, true); }catch(e){}
+            try{ if(typeof _scheduleDc2Sync==='function') _scheduleDc2Sync(txPeriod, true); }catch(e){ _swallow(e); }
           }
           // Tồn cuối kỳ nhận vừa đổi → cascade sang tồn đầu kỳ kế tiếp
-          try{ if(typeof _scheduleCascade==='function') _scheduleCascade(txPeriod, [currentUser.unitId || _uid(myUnit)]); }catch(e){}
+          try{ if(typeof _scheduleCascade==='function') _scheduleCascade(txPeriod, [currentUser.unitId || _uid(myUnit)]); }catch(e){ _swallow(e); }
           // dc vừa cộng → bảng "Điều chuyển thuốc trong kỳ" phải hiện ✓ Khớp ngay,
           // không bắt người dùng bấm "Cập nhật"
           _tqTransferCache = null;
@@ -13234,8 +13247,8 @@ function _showPendingTransferPopup(transfers, myUnit, periodKey){
                 loadFromSupabase(txPeriod, true);
               }
               // Nếu phiếu thuộc kỳ khác → local data đã được cập nhật trực tiếp ở bước 2c, đủ rồi
-            }catch(e){}
-            try{ loadNotifications(); }catch(e){}
+            }catch(e){ _swallow(e); }
+            try{ loadNotifications(); }catch(e){ _swallow(e); }
           }, 500);
         }catch(e){
           btnOK.disabled=false; btnOK.textContent='✓ Xác nhận';
@@ -13273,11 +13286,11 @@ function _showPendingTransferPopup(transfers, myUnit, periodKey){
               card.style.cssText = 'background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:8px 12px;margin-bottom:10px';
               card.innerHTML = '<span style="color:#92400e;font-size:12px">⚠ Phiếu đã được xử lý ở nơi khác — không cần từ chối lại</span>';
               toast('⚠ Phiếu đã được xử lý ở nơi khác','var(--warning)');
-              try{ loadNotifications(); }catch(e){}
+              try{ loadNotifications(); }catch(e){ _swallow(e); }
               return;
             }
             if(_rjRpc.ok){
-              if(_isDc3){ try{ if(typeof _scheduleDc2Sync==='function') _scheduleDc2Sync(_srcPer, true); }catch(e){} }
+              if(_isDc3){ try{ if(typeof _scheduleDc2Sync==='function') _scheduleDc2Sync(_srcPer, true); }catch(e){ _swallow(e); } }
             } else {
             // 1) Cách cũ: Đánh dấu rejected — ATOMIC: chỉ khi còn pending
             var _rejectRes = await fetch(SUPA_URL+'/rest/v1/transfers?id=eq.'+transfer.id+'&status=eq.pending', {
@@ -13294,7 +13307,7 @@ function _showPendingTransferPopup(transfers, myUnit, periodKey){
               card.style.cssText = 'background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:8px 12px;margin-bottom:10px';
               card.innerHTML = '<span style="color:#92400e;font-size:12px">⚠ Phiếu đã được xử lý ở nơi khác — không cần từ chối lại</span>';
               toast('⚠ Phiếu đã được xử lý ở nơi khác','var(--warning)');
-              try{ loadNotifications(); }catch(e){}
+              try{ loadNotifications(); }catch(e){ _swallow(e); }
               return;
             }
 
@@ -13343,23 +13356,23 @@ function _showPendingTransferPopup(transfers, myUnit, periodKey){
                   });
                 }
               }
-              try{ if(typeof _scheduleDc2Sync==='function') _scheduleDc2Sync(_srcPer, true); }catch(e){}
+              try{ if(typeof _scheduleDc2Sync==='function') _scheduleDc2Sync(_srcPer, true); }catch(e){ _swallow(e); }
             }
             }   // hết nhánh cách cũ
 
             // 4) Tồn vừa đổi → cascade
-            try{ if(typeof _scheduleCascade==='function') _scheduleCascade(_srcPer); }catch(e){}
+            try{ if(typeof _scheduleCascade==='function') _scheduleCascade(_srcPer); }catch(e){ _swallow(e); }
 
             card.style.cssText = 'background:#fff5f5;border:1px solid #e74c3c;border-radius:8px;padding:8px 12px;margin-bottom:10px;opacity:0.7';
             card.innerHTML = '<span style="color:#e74c3c;font-size:12px">✕ Đã từ chối — đã trả '+_qtyTxt+' viên về kho '+_srcName+'</span>';
             toast('✓ Đã từ chối — trả '+_qtyTxt+' viên về kho '+_srcName,'var(--warning)');
             _tqTransferCache = null;
             setTimeout(function(){
-              try{ loadNotifications(); }catch(e){}
+              try{ loadNotifications(); }catch(e){ _swallow(e); }
               try{
                 var _pk = _currentPeriodKey();
                 if(_pk === _srcPer) loadFromSupabase(_pk, true);
-              }catch(e){}
+              }catch(e){ _swallow(e); }
             }, 600);
           }catch(e){
             btnNo.disabled = false; btnNo.textContent = '✕ Từ chối';
@@ -13558,7 +13571,7 @@ async function addBVPHRow(){
   var x4     = Math.max(0, parseInt(document.getElementById('bvph-hh').value)||0);
   if(!drug||!lot||!expRaw){toast('Nhập đủ: tên thuốc, số lô, hạn dùng!','var(--danger)');return;}
   if(!validateMonthExp(expRaw)){toast('Hạn dùng sai định dạng! Nhập dạng mm/yyyy (vd: 07/2027)','var(--danger)');return;}
-  if(!canEditBVPH()){toast('Bạn không có quyền nhập BVPHP!','var(--danger)');return;}
+  if(!canEditBVPH()){toast('Bạn không có quyền nhập số liệu Kho chính!','var(--danger)');return;}
   var exp = parseMonthExp(expRaw);
 
   async function _writeRowBV(){
@@ -13583,7 +13596,7 @@ async function addBVPHRow(){
 
   // Kiểm tra lô đã dùng hết ở kỳ trước → hỏi xác nhận trước khi nhập lại
   var emptiedKeyBV = null;
-  try{ emptiedKeyBV = await _findPeriodLotEmptied('bvph', drug, lot, exp, mon); }catch(e){}
+  try{ emptiedKeyBV = await _findPeriodLotEmptied('bvph', drug, lot, exp, mon); }catch(e){ _swallow(e); }
   if(emptiedKeyBV){
     var htmlBV =
       '<div style="background:#fff8e1;border-radius:10px;padding:18px 20px;border:2px solid #f39c12">'
@@ -13694,7 +13707,7 @@ function addBcRow(){
   // doAdd = kiểm tra "lô đã dùng hết ở kỳ trước" → nếu có thì HỎI xác nhận, rồi mới ghi
   async function doAdd(){
     var emptiedKey = null;
-    try{ emptiedKey = await _findPeriodLotEmptied(unit, drug, lot, exp, mon); }catch(e){}
+    try{ emptiedKey = await _findPeriodLotEmptied(unit, drug, lot, exp, mon); }catch(e){ _swallow(e); }
     if(emptiedKey){
       var html2 =
         '<div style="background:#fff8e1;border-radius:10px;padding:18px 20px;border:2px solid #f39c12">'
@@ -13732,7 +13745,7 @@ function addBcRow(){
         var html =
           '<div style="background:#fff8e1;border-radius:10px;padding:20px 22px;border:2px solid #f39c12">'
           +'<p style="font-size:14px;color:#333;line-height:1.8;margin:0 0 14px">'
-          +'BV Phổi Hải Phòng đã xuất cho <b style="color:#1a5276;font-size:15px">'+unit+'</b>'
+          +'Kho chính đã xuất cho <b style="color:#1a5276;font-size:15px">'+unit+'</b>'
           +'<br><b style="font-size:22px;color:#1a5276">'+bvphXuat.toLocaleString()+' viên</b>'
           +' <span style="font-size:13px;color:#555">'+drug+'</span>'
           +' — lô <b style="color:#1a2332">'+lot+'</b>'
@@ -13784,7 +13797,7 @@ async function _checkXuatForUnit(fromUnit, toUnit, drug, lot, exp, mon){
         +'&to_unit=eq.'+encodeURIComponent(toUnit)
         +'&type=eq.dc3_to_tinh', {headers:_supaHdr});
       if(r.ok){ var list=await r.json(); return _sum(Array.isArray(list)?list:[]); }
-    }catch(e){}
+    }catch(e){ _swallow(e); }
   }
   return 0;
 }
@@ -13815,7 +13828,7 @@ function _syncPeriodToCloud(){
       if(ok){
         _dirty = false;
         _setSaveStatus('saved');
-        try{ if(typeof _scheduleDc2Sync==='function') _scheduleDc2Sync(periodKey, true); }catch(e){}
+        try{ if(typeof _scheduleDc2Sync==='function') _scheduleDc2Sync(periodKey, true); }catch(e){ _swallow(e); }
         // (cascade tồn đầu đã được saveToSupabase hẹn cho đúng các đơn vị vừa lưu)
       } else {
         // Lưu thất bại (503/lỗi) — _dirty vẫn = true → _safeRefreshNow sẽ bị block
@@ -14409,8 +14422,6 @@ function _scheduleCascade(periodKey, unitIds){
 
 // Lan tồn đầu: CHỈ chạy TRÊN MÁY CHỦ (RPC cascade_opening_stock — 1 giao dịch trọn vẹn, tắt trình duyệt
 // giữa chừng không làm đứt chuỗi). Không còn đường lùi chạy nhiều bước ở trình duyệt (BIZ-05).
-var _CASCADE_RPC_OFF = false;
-var _CASCADE_Q_OFF = false;   // true = máy chủ chưa hỗ trợ lan tồn đầu kỳ quý (chưa chạy SQL 11)
 async function _cascadeOpeningStock(startPeriodKey, unitIds){
   if(!startPeriodKey || !_supaOnline) return 0;
   if(!_SEC_V2) return 0;   // chưa có phiên máy chủ → không ghi gì
@@ -14428,11 +14439,11 @@ async function _cascadeOpeningStock(startPeriodKey, unitIds){
     _cascadeRunning = false;
     var m = String(e && e.message || '');
     if(e && (e.status === 404 || m.indexOf('PGRST202') >= 0 || (_isQKey(startPeriodKey) && m.indexOf('ERR_BAD_PERIOD') >= 0))){
-      try{ toast('⚠ Máy chủ chưa cập nhật hàm lan tồn đầu (cần sql/11) — tồn đầu các kỳ sau CHƯA được cập nhật. Báo quản trị viên.','var(--danger)'); }catch(_e){}
+      try{ toast('⚠ Máy chủ chưa cập nhật hàm lan tồn đầu (cần sql/11) — tồn đầu các kỳ sau CHƯA được cập nhật. Báo quản trị viên.','var(--danger)'); }catch(_e){ _swallow(_e); }
       return 0;
     }
     console.warn('[cascade RPC] lỗi:', e);
-    try{ toast('⚠ Chưa cập nhật xong tồn đầu các kỳ sau ('+m.slice(0,80)+'). Lần lưu tới sẽ tự thử lại.','var(--warning)'); }catch(e2){}
+    try{ toast('⚠ Chưa cập nhật xong tồn đầu các kỳ sau ('+m.slice(0,80)+'). Lần lưu tới sẽ tự thử lại.','var(--warning)'); }catch(e2){ _swallow(e2); }
     return 0;
   }
   _cascadeRunning = false;
@@ -14444,90 +14455,16 @@ async function _cascadeOpeningStock(startPeriodKey, unitIds){
     var _typing = _ae && /^(INPUT|SELECT|TEXTAREA)$/.test(_ae.tagName);
     var _modal = document.querySelector('.modal-overlay.open') || document.querySelector('.app-popup');
     if(!_typing && !_modal){
-      try{ renderBVPH(); }catch(e){} try{ renderBC(); }catch(e){}
-      try{ renderDrugTable(); }catch(e){} try{ renderTQ(); }catch(e){}
+      try{ renderBVPH(); }catch(e){ _swallow(e); } try{ renderBC(); }catch(e){ _swallow(e); }
+      try{ renderDrugTable(); }catch(e){ _swallow(e); } try{ renderTQ(); }catch(e){ _swallow(e); }
     }
-    try{ toast('Đã cập nhật tồn đầu '+totalUpdated+' dòng theo tồn cuối kỳ trước.','#1a5276'); }catch(e){}
+    try{ toast('Đã cập nhật tồn đầu '+totalUpdated+' dòng theo tồn cuối kỳ trước.','#1a5276'); }catch(e){ _swallow(e); }
   } else if(totalUpdated > 0){
-    try{ console.info('[cascade] Đã cập nhật tồn đầu '+totalUpdated+' dòng ở các kỳ sau (máy chủ).'); }catch(e){}
+    try{ console.info('[cascade] Đã cập nhật tồn đầu '+totalUpdated+' dòng ở các kỳ sau (máy chủ).'); }catch(e){ _swallow(e); }
   }
   return totalUpdated;
 }
 
-// Bản cũ chạy ở trình duyệt (dự phòng khi CSDL chưa chạy SQL 02)
-// (Không còn được gọi từ đợt sửa 12/2026 — lan tồn đầu chỉ chạy trên máy chủ. Giữ tạm để đối chiếu, xoá ở đợt tái cấu trúc.)
-async function _cascadeOpeningStockClient(startPeriodKey, unitIds){
-  if(!startPeriodKey || !_supaOnline) return 0;
-  if(_cascadeRunning){ _scheduleCascade(startPeriodKey, unitIds); return 0; }
-  _cascadeRunning = true;
-  var SAFETY = 24;
-  var totalUpdated = 0, touchedCurrent = false;
-  var curViewKey = (typeof _currentPeriodKey==='function') ? _currentPeriodKey() : '';
-  // Không admin: chỉ ghi đơn vị của mình (đúng quyền)
-  if(currentUser && currentUser.role !== 'admin'){
-    var me = currentUser.unitId || _uid(currentUser.unit);
-    unitIds = (unitIds && unitIds.length) ? unitIds.filter(function(i){ return i===me; }) : (me ? [me] : []);
-    if(!unitIds.length){ _cascadeRunning = false; return 0; }
-  }
-  var fopts = (unitIds && unitIds.length) ? {unitIds:unitIds} : {respectRole:false};
-  try{
-    // QUY TẮC 1: chỉ đổ tồn cuối → tồn đầu kỳ sau khi kỳ hiện tại của đơn vị ĐÃ KHÓA
-    var _lpCas = await _effectiveLocked();
-    var curKey = startPeriodKey;
-    for(var step=0; step<SAFETY; step++){
-      var nextKey = _nextPeriodKey(curKey);
-      if(!nextKey) break;
-      var curRows = await _fetchPeriodFromCloud(curKey, fopts);
-      if(curRows === null) break;
-      var nextRows = await _fetchPeriodFromCloud(nextKey, fopts);
-      if(nextRows === null) break;
-      if(!nextRows.length) break;      // kỳ sau chưa mở → DỪNG, không tự sinh kỳ tương lai
-
-      var nextIdx = {};
-      nextRows.forEach(function(r){ if(_rowUid(r)) nextIdx[_stockKey(r)] = r; });
-      var patches = [];
-      curRows.forEach(function(r){
-        if(!_rowUid(r)) return;
-        if(!_isLockedTW(_lpCas, curKey, _rowUid(r))) return;
-        var tonCuoi = calcRow(r).tonCuoi;   // không kẹp về 0 (xem _createNextPeriodRows)
-        var ex = nextIdx[_stockKey(r)];
-        if(ex){
-          if((ex.t0||0) !== tonCuoi) patches.push({rid:ex._rid, src:ex, t0:tonCuoi, create:false});
-        } else if(tonCuoi !== 0){
-          patches.push({src:r, t0:tonCuoi, create:true});
-        }
-      });
-      if(!patches.length) break;       // tồn đầu kỳ sau đã khớp → tồn cuối kỳ sau không đổi → dừng lan
-      await _applyOpenPatches(nextKey, patches);
-      totalUpdated += patches.length;
-      if(nextKey === curViewKey) touchedCurrent = true;
-      if(nextKey === curViewKey) patches.forEach(function(pt){ _ramUpsertRow(nextKey, pt.src, pt.t0); });
-      curKey = nextKey;
-    }
-  } catch(e){
-    console.warn('[cascade] lỗi:', e);
-    try{ toast('⚠ Chưa cập nhật xong tồn đầu các kỳ sau ('+(e&&e.message||e)+'). Lần lưu tới sẽ tự thử lại.','var(--warning)'); }catch(e2){}
-  } finally {
-    _cascadeRunning = false;
-  }
-
-  if(touchedCurrent){
-    var _aeC = document.activeElement;
-    var _typingC = _aeC && /^(INPUT|SELECT|TEXTAREA)$/.test(_aeC.tagName);
-    var _modalC = document.querySelector('.modal-overlay.open') || document.querySelector('.app-popup');
-    if(!_typingC && !_modalC){
-      try{ renderBVPH(); }catch(e){}
-      try{ renderBC(); }catch(e){}
-      try{ renderDrugTable(); }catch(e){}
-      try{ renderTQ(); }catch(e){}
-    }
-  }
-  if(totalUpdated > 0){
-    if(touchedCurrent){ try{ toast('Đã cập nhật tồn đầu '+totalUpdated+' dòng theo tồn cuối kỳ trước.','#1a5276'); }catch(e){} }
-    else { try{ console.info('[cascade] Đã cập nhật tồn đầu '+totalUpdated+' dòng ở các kỳ sau.'); }catch(e){} }
-  }
-  return totalUpdated;
-}
 
 // ════════════════════════════════════════════════════════════════════
 // KIỂM TRA LỆCH TỒN ĐẦU — so tồn đầu kỳ ĐANG CHỌN với tồn cuối kỳ TRƯỚC.
@@ -14707,7 +14644,7 @@ function openReport(){
       
       saveLocalCache();
       if(_supaOnline) {
-          saveToSupabase(periodKey).catch(function(){});
+          saveToSupabase(periodKey).catch(_swallow);
           if (role === 'admin' && unitVal !== '__all__') {
               var targetUnit = (unitVal === 'bvph') ? BVPH : unitVal;
               _sendUnlockNotification(periodKey, targetUnit);
@@ -14833,7 +14770,7 @@ function _flashAddedRow(prefix, row){
     if(tr){ tr.classList.remove('row-flash'); void tr.offsetWidth; tr.classList.add('row-flash'); tr.scrollIntoView({block:'nearest'}); }
     _inlCalc(prefix==='bvph' ? 'bvph' : 'bc');
     var d = document.getElementById(prefix==='bvph' ? 'bvph-drug' : 'bc-drug'); if(d) d.focus();
-  }catch(e){}
+  }catch(e){ _swallow(e); }
 }
 
 function updateLockedUI(){
@@ -14861,7 +14798,7 @@ function updateLockedUI(){
       if(_ro){ if(b.dataset.roHidden !== '1'){ b.dataset.roPrev = b.style.display; b.dataset.roHidden = '1'; } b.style.display = 'none'; }
       else if(b.dataset.roHidden === '1'){ b.style.display = b.dataset.roPrev || ''; b.dataset.roHidden = ''; }
     });
-  }catch(e){}
+  }catch(e){ _swallow(e); }
   if(_ro) locked = true;      // ẩn form nhập như kỳ đã khóa (banner khóa vẫn theo trạng thái khóa thật)
 
   // Form nhập liệu — ẩn hoàn toàn khi đã lưu, hiện lại khi mở
@@ -14895,7 +14832,7 @@ function updateLockedUI(){
     var _canEditRoot = (role==='admin') || (role==='bvph') || (currentUser.unitId && currentUser.unitId===_rk);
     var _showFB = (!locked && _hasKho && _canEditRoot);
     if(fB){ fB.style.display = _showFB ? 'block' : 'none'; if(_showFB){ fB.style.opacity='1'; fB.style.pointerEvents='auto'; } }
-  }catch(e){}
+  }catch(e){ _swallow(e); }
 
   // Nút Xóa dữ liệu — ẩn hoàn toàn khi đã lưu
   document.querySelectorAll('.del-dd').forEach(function(el){
@@ -14956,7 +14893,7 @@ function updateLockedUI(){
       td.style.display = locked ? 'none' : '';
     }
   });
-  try{ _syncInlineRows(); }catch(e){}
+  try{ _syncInlineRows(); }catch(e){ _swallow(e); }
 }
 
 async function loadSaved(){
@@ -15041,10 +14978,10 @@ function onFormDc2BVPHChange(inp){
             var cid = _uid(a.unit); if(!cid) return null;
             return _incReportField(txPeriod, cid, fakeRow, 'n1', a.qty).catch(function(e){ console.warn('[Xuất TCL form] cộng tinh lỗi', e); });
           })).then(function(){
-            try{ _scheduleDc2Sync(txPeriod, true); }catch(e){}
-            setTimeout(function(){ try{ if(_currentPeriodKey()===txPeriod) loadFromSupabase(txPeriod, true); }catch(e){} }, 2500);
+            try{ _scheduleDc2Sync(txPeriod, true); }catch(e){ _swallow(e); }
+            setTimeout(function(){ try{ if(_currentPeriodKey()===txPeriod) loadFromSupabase(txPeriod, true); }catch(e){ _swallow(e); } }, 2500);
           });
-          try{ renderTQTransfers(); }catch(e){}
+          try{ renderTQTransfers(); }catch(e){ _swallow(e); }
         });
       } else {
         toast('⚠ Offline — phiếu CHƯA được lưu, cần online để tạo phiếu điều chuyển','var(--warning)');
@@ -15097,7 +15034,7 @@ function onFormDc3BVPHChange(inp){
     if(qty>0 && _supaOnline){
       var fakeRow={drug:info.drug,lot:info.lot,exp:info.exp||''};
       _saveTransfer(txPeriod,fromUnit,tg.name,fakeRow,qty,'dc3_province',txDate)
-        .then(function(){ toast('✓ Phiếu Xuất tỉnh khác → '+tg.name+(tg.inSystem?' · chờ bên nhận xác nhận':''),'#8e44ad'); try{ renderTQTransfers(); }catch(e){} })
+        .then(function(){ toast('✓ Phiếu Xuất tỉnh khác → '+tg.name+(tg.inSystem?' · chờ bên nhận xác nhận':''),'#8e44ad'); try{ renderTQTransfers(); }catch(e){ _swallow(e); } })
         .catch(function(e){ toast('Chưa lưu phiếu: '+e.message,'orange'); });
     }
   };
@@ -15432,7 +15369,7 @@ function onFormDc2BCChange(inp){
           } else {
             toast('✓ Đã tạo '+allocs.length+' phiếu điều chuyển (tổng '+total.toLocaleString()+')','#1a5276');
           }
-          try{ renderTQTransfers(); }catch(e){}
+          try{ renderTQTransfers(); }catch(e){ _swallow(e); }
         });
       } else {
         toast('⚠ Offline — phiếu CHƯA được lưu, cần online để tạo phiếu điều chuyển','var(--warning)');
@@ -15510,7 +15447,7 @@ function onDc2BVPHChange(prefix, rowIdx, inp){
             {headers:_supaHdr})
             .then(function(r){return r.ok?r.json():[];})
             .then(function(list){ list.forEach(function(t){ cancelTransferById(t.id, t.to_unit); }); })
-            .catch(function(){});
+            .catch(_swallow);
         }
         toast('Đã xóa Xuất Tổ CL','var(--warning)'); renderBVPH(); renderBC(); _syncPeriodToCloud(); return;
       }
@@ -15805,7 +15742,7 @@ function onDc3Change(prefix, rowIdx, inp){
     // Lưu phiếu với to_unit = tên tỉnh (để ghi hồ sơ)
     if(_supaOnline){
       _saveTransfer(txPeriod, fromUnit, province, row, qty, 'dc3_province', txDate)
-        .then(function(){ toast('✓ Đã xuất '+qty.toLocaleString()+' viên → '+province+(_tg.inSystem?' · chờ bên nhận xác nhận':' | Phiếu đã lưu'),'#8e44ad'); try{ renderTQTransfers(); }catch(e){} })
+        .then(function(){ toast('✓ Đã xuất '+qty.toLocaleString()+' viên → '+province+(_tg.inSystem?' · chờ bên nhận xác nhận':' | Phiếu đã lưu'),'#8e44ad'); try{ renderTQTransfers(); }catch(e){ _swallow(e); } })
         .catch(function(e){
           // Phiếu KHÔNG lưu được → hoàn số vừa cộng (không để ô xuất có số mà không có phiếu)
           arr[realIdx].x3 = Math.max(0, (arr[realIdx].x3||0) - qty);
@@ -15870,7 +15807,7 @@ function _applyTransfer(prefix, fromIdx, fromRow, qty, fromUnit, toUnit, txPerio
         if(saved && saved.id) _printTransfers.push(saved);
         else _cacheTransfers(periodKey);
         toast('✓ Đã gửi '+qty.toLocaleString()+' viên → '+toUnit+' · Chờ đơn vị nhận xác nhận','#27ae60');
-        try{ renderTQTransfers(); }catch(e){}
+        try{ renderTQTransfers(); }catch(e){ _swallow(e); }
       })
       .catch(function(e){
         // FIX: LỖI NGHIÊM TRỌNG — báo cáo đã cộng số nhưng phiếu điều chuyển CHƯA lưu được.
@@ -15891,7 +15828,7 @@ function _applyTransfer(prefix, fromIdx, fromRow, qty, fromUnit, toUnit, txPerio
               .then(function(saved){
                 if(saved && saved.id) _printTransfers.push(saved);
                 toast('✓ Đã lưu lại phiếu thành công','#27ae60');
-                try{ renderTQTransfers(); }catch(e2){}
+                try{ renderTQTransfers(); }catch(e2){ _swallow(e2); }
               })
               .catch(function(e2){
                 _undoDc2();
@@ -15916,15 +15853,15 @@ async function _incReportField(periodKey, unitId, src, field, delta){
   var rr = await fetch(SUPA_URL+'/rest/v1/rpc/report_add_tinh', {method:'POST',
     headers:Object.assign({}, _supaHdr, {'Content-Type':'application/json'}),
     body:JSON.stringify({p_unit:unitId, p_period:periodKey, p_drug:src.drug, p_lot:src.lot, p_exp:src.exp||'', p_delta:delta})});
-  var rt = ''; try{ rt = await rr.text(); }catch(e){}
+  var rt = ''; try{ rt = await rr.text(); }catch(e){ _swallow(e); }
   if(rr.ok){
-    var rv = null; try{ rv = JSON.parse(rt); }catch(e){}
+    var rv = null; try{ rv = JSON.parse(rt); }catch(e){ _swallow(e); }
     if(typeof rv === 'number') return rv;
     throw new Error('Máy chủ trả kết quả lạ khi cộng Tỉnh cấp — kiểm tra lại số trước khi thao tác tiếp');
   }
   if(rr.status === 404 || /PGRST202|Could not find the function/i.test(rt))
     throw new Error('Máy chủ chưa cập nhật (thiếu hàm report_add_tinh) — báo quản trị viên chạy sql/11 và sql/17');
-  var rm = rt; try{ rm = JSON.parse(rt).message || rt; }catch(e){}
+  var rm = rt; try{ rm = JSON.parse(rt).message || rt; }catch(e){ _swallow(e); }
   throw new Error(String(rm).slice(0,200));
 }
 
@@ -15978,7 +15915,7 @@ function _applyDc3Transfer(prefix, fromIdx, fromRow, qty, fromUnit, toUnit, txPe
     (function(tr){
       _incReportField(periodKey, tr.unitId, tr, 'n1', qty).then(function(nv){
         tr.n1 = nv;
-        try{ _scheduleDc2Sync(periodKey, true); }catch(e){}
+        try{ _scheduleDc2Sync(periodKey, true); }catch(e){ _swallow(e); }
       }).catch(function(e){
         toast('❌ Chưa ghi được Tỉnh cấp cho '+toUnit+': '+(e&&e.message||e),'var(--danger)');
       });
@@ -15996,20 +15933,20 @@ function _applyDc3Transfer(prefix, fromIdx, fromRow, qty, fromUnit, toUnit, txPe
   // Nếu dc2 vừa thay đổi → đã được PATCH trong _syncBVPHDc2FromUnits rồi,
   // kích hoạt cascade tồn đầu kỳ sau
   if(dc2Changed){
-    try{ if(typeof _scheduleCascade==='function') _scheduleCascade(periodKey, [_currentRootId()]); }catch(e){}
+    try{ if(typeof _scheduleCascade==='function') _scheduleCascade(periodKey, [_currentRootId()]); }catch(e){ _swallow(e); }
   }
 
   // U8: phiếu không lưu được → rút lại số Tỉnh cấp vừa cộng cho đơn vị nhận và tính lại Xuất TCL của kho
   function _undoTcl(){
     var tr = targetRow;
     function _after(){
-      try{ _syncBVPHDc2FromUnits(); }catch(e){}
+      try{ _syncBVPHDc2FromUnits(); }catch(e){ _swallow(e); }
       renderBVPH(); renderBC(); renderTP(); _syncPeriodToCloud();
-      try{ _scheduleCascade(periodKey, [_currentRootId()]); }catch(e){}
+      try{ _scheduleCascade(periodKey, [_currentRootId()]); }catch(e){ _swallow(e); }
     }
     if(tr.unitId && !canWriteUnit(tr.unitId) && canViewUnit(tr.unitId) && _supaOnline){
       _incReportField(periodKey, tr.unitId, tr, 'n1', -qty).then(function(nv){
-        tr.n1 = nv; try{ _scheduleDc2Sync(periodKey, true); }catch(e){} _after();
+        tr.n1 = nv; try{ _scheduleDc2Sync(periodKey, true); }catch(e){ _swallow(e); } _after();
       }).catch(function(e){ toast('❌ Chưa hoàn được Tỉnh cấp của '+toUnit+': '+(e&&e.message||e)+' — báo quản trị kiểm tra.','var(--danger)'); });
     } else {
       tr.n1 = Math.max(0, (tr.n1||0) - qty); tr._dirty = true; _after();
@@ -16127,7 +16064,7 @@ async function showDcOutDetail(prefix, rowIdx){
           });
         }
       }
-    }catch(e){}
+    }catch(e){ _swallow(e); }
   }
 
   var totalQty = transfers.filter(function(t){ return t.status==='confirmed'; })
@@ -16690,8 +16627,8 @@ async function cancelTransferById(transferId, toUnit){
         _decRam(dstPer, rcvUnit, dstField);
 
         // Xuất TCL của kho (= Σ tinh đơn vị trực thuộc) tính lại ngay
-        try{ if(isdc3) _scheduleDc2Sync(tPeriod, true); }catch(e){}
-        try{ if(typeof _syncBVPHDc2FromUnits==='function') _syncBVPHDc2FromUnits(); }catch(e){}
+        try{ if(isdc3) _scheduleDc2Sync(tPeriod, true); }catch(e){ _swallow(e); }
+        try{ if(typeof _syncBVPHDc2FromUnits==='function') _syncBVPHDc2FromUnits(); }catch(e){ _swallow(e); }
 
         renderBVPH(); renderBC(); renderTP();
         setTimeout(renderTQTransfers, 800);
@@ -16703,7 +16640,7 @@ async function cancelTransferById(transferId, toUnit){
             _scheduleCascade(tPeriod);
             if(_rxPer && _rxPer !== tPeriod) _scheduleCascade(_rxPer);
           }
-        }catch(e){}
+        }catch(e){ _swallow(e); }
 
         var msg = 'Đã hủy phiếu '+(t.qty||0).toLocaleString()+' viên '+t.drug;
         if(wasConfirmed) msg += ' — đã trừ lại số nhập ĐC của '+rcvUnit;
@@ -16852,9 +16789,9 @@ async function _editTransferDate(transferId, field, currentVal){
           _scheduleCascade(d.old_period, d.unit_id ? [d.unit_id] : null);
           _scheduleCascade(d.new_period, d.unit_id ? [d.unit_id] : null);
         }
-      }catch(e){}
-      try{ await loadFromSupabase(_currentPeriodKey(), true); }catch(e){}
-      try{ renderTQTransfers(); }catch(e){}
+      }catch(e){ _swallow(e); }
+      try{ await loadFromSupabase(_currentPeriodKey(), true); }catch(e){ _swallow(e); }
+      try{ renderTQTransfers(); }catch(e){ _swallow(e); }
       return 'done';
     }
     // Lọc theo unit_id thật của phiếu (nếu có) + phân loại của kỳ — bản cũ lọc theo tên, không lọc phan_loai
@@ -16882,7 +16819,7 @@ async function _editTransferDate(transferId, field, currentVal){
       ov.remove();
       toast('✓ Đã đổi '+label+' → '+_fmtDate(newISO)+' (không ảnh hưởng số liệu)','var(--success)');
       _tqTransferCache = null;
-      try{ await loadFromSupabase(_currentPeriodKey(), true); }catch(e){}
+      try{ await loadFromSupabase(_currentPeriodKey(), true); }catch(e){ _swallow(e); }
       return;
     }
 
@@ -16907,7 +16844,7 @@ async function _editTransferDate(transferId, field, currentVal){
       ov.remove();
       toast('✓ Đã đổi '+label+' → '+_fmtDate(newISO),'var(--success)');
       _tqTransferCache = null;
-      try{ await loadFromSupabase(_currentPeriodKey(), true); }catch(e){}
+      try{ await loadFromSupabase(_currentPeriodKey(), true); }catch(e){ _swallow(e); }
       return;
     }
 
@@ -17039,19 +16976,19 @@ async function _editTransferDate(transferId, field, currentVal){
             _scheduleCascade(oldPeriod);
             _scheduleCascade(newPeriod);
           }
-        }catch(e){}
+        }catch(e){ _swallow(e); }
         // Xuất Tổ CL của BVPH = Σ tinh → tính lại nếu vừa đụng cột tinh
         if(affField==='n1'){
           try{
             if(typeof _scheduleDc2Sync==='function'){ _scheduleDc2Sync(oldPeriod, true); _scheduleDc2Sync(newPeriod, true); }
-          }catch(e){}
+          }catch(e){ _swallow(e); }
         }
 
         toast('✓ Đã chuyển '+qty.toLocaleString('vi-VN')+' viên: '+_fmtPeriodVN(oldPeriod)+' → '+_fmtPeriodVN(newPeriod),'var(--success)');
         _tqTransferCache = null;
         var m = document.getElementById('_dc_detail_modal'); if(m) m.remove();
         var m2 = document.getElementById('_dc_out_modal'); if(m2) m2.remove();
-        try{ await loadFromSupabase(_currentPeriodKey(), true); }catch(e){}
+        try{ await loadFromSupabase(_currentPeriodKey(), true); }catch(e){ _swallow(e); }
       }catch(err){
         toast('✕ Lỗi: '+err.message,'var(--danger)');
       }
@@ -17079,11 +17016,11 @@ async function _txRpc(fn, args){
     r = await fetch(SUPA_URL+'/rest/v1/rpc/'+fn, {method:'POST',
       headers:Object.assign({}, _supaHdr, {'Content-Type':'application/json'}), body:JSON.stringify(args)});
   }catch(e){ throw new Error('Mất kết nối khi gọi máy chủ — chưa thay đổi gì, thử lại'); }
-  if(r.ok){ var d = null; try{ d = await r.json(); }catch(e){} return {ok:true, data:d||{}}; }
-  var t = ''; try{ t = await r.text(); }catch(e){}
+  if(r.ok){ var d = null; try{ d = await r.json(); }catch(e){ _swallow(e); } return {ok:true, data:d||{}}; }
+  var t = ''; try{ t = await r.text(); }catch(e){ _swallow(e); }
   if(r.status === 404 || /PGRST202|Could not find the function/i.test(t))
     throw new Error('Máy chủ chưa cập nhật (thiếu hàm '+fn+') — báo quản trị viên chạy sql/06, sql/11, sql/17. Chưa thay đổi gì.');
-  var m = t; try{ m = JSON.parse(t).message || t; }catch(e){}
+  var m = t; try{ m = JSON.parse(t).message || t; }catch(e){ _swallow(e); }
   throw new Error(String(m).slice(0,200));
 }
 
@@ -17375,13 +17312,13 @@ function _showPrintUnitPicker(periodKey){
         if(r.bcMonth===printPeriod && _rowUid(r)===unitId && !r._agg){ r.locked = true; r.editing = false; r.openLocked = true; }
       });
       if(_supaOnline){
-        try { await saveToSupabase(printPeriod, {skipMeta:true}); } catch(e){}   // đẩy nốt dòng đang sửa dở (nếu có)
+        try { await saveToSupabase(printPeriod, {skipMeta:true}); } catch(e){ _swallow(e); }   // đẩy nốt dòng đang sửa dở (nếu có)
         // Đẩy trạng thái khóa lên settings.lockedPeriods NGAY (nếu không, auto-refresh đọc bản cũ → "tự mở khóa")
         var _lockOk = await _saveLockedPeriodsToCloud();
         if(!_lockOk) toast('⚠ Chưa lưu được trạng thái khóa lên cloud. Vui lòng kiểm tra mạng và khóa lại.','var(--danger)');
         if(role !== 'admin') _sendLockNotification(printPeriod, unit);
         // Kỳ vừa chốt → đổ tồn cuối sang tồn đầu kỳ sau
-        try{ if(typeof _scheduleCascade==='function') _scheduleCascade(printPeriod, [unitId]); }catch(eC){}
+        try{ if(typeof _scheduleCascade==='function') _scheduleCascade(printPeriod, [unitId]); }catch(eC){ _swallow(eC); }
       }
       if(isCurrentPeriod){ renderBVPH(); renderBC(); }
       updateSaveBtnUI(); updateLockedUI();
@@ -17488,7 +17425,7 @@ async function _preparePrintStamp(unitName, rows, periodKey, opts){
   var ok = await _savePrintLogEntry(key, entry);
   if(!ok){ st.v = null; toast('⚠ Chưa lưu được dấu in lên cloud — bản in vẫn có mã đối chiếu.','var(--warning)'); }
   else if(old && old.hash!==st.hash) toast('🖨 Đã ghi bản in phiên bản '+st.v+' — thay cho bản in cũ (v'+old.v+').','#1a5276');
-  setTimeout(function(){ try{ _scheduleStalePrintCheck(); }catch(e){} }, 500);
+  setTimeout(function(){ try{ _scheduleStalePrintCheck(); }catch(e){ _swallow(e); } }, 500);
   return st;
 }
 
@@ -17588,7 +17525,7 @@ function _stalePrintsTableHtml(list){
 var _staleChkTimer=null, _staleChkSeq=0;
 function _scheduleStalePrintCheck(){
   clearTimeout(_staleChkTimer);
-  _staleChkTimer=setTimeout(function(){ _runStalePrintCheck().catch(function(){}); }, 1500);
+  _staleChkTimer=setTimeout(function(){ _runStalePrintCheck().catch(_swallow); }, 1500);
 }
 async function _runStalePrintCheck(){
   var el=document.getElementById('stale-print-banner');
@@ -18231,7 +18168,7 @@ function importReportsExcel(input){
       var existing={};
       try{ var er=await fetch(SUPA_URL+'/rest/v1/reports?period=eq.'+encodeURIComponent(periodKey)+'&select=unit,drug,lot,exp&limit=100000',{headers:_supaHdr,cache:'no-store'});
         if(er.ok){ var ej=await er.json(); (ej||[]).forEach(function(z){ existing[_riKey(periodKey,z.unit,z.drug,z.lot,z.exp)]=1; }); }
-      }catch(e){}
+      }catch(e){ _swallow(e); }
       var seen={}, newRows=[], dup=0;
       cand.forEach(function(r){ var k=_riKey(periodKey,r.unit,r.drug,r.lot,r.exp);
         if(existing[k]||seen[k]){ dup++; return; } seen[k]=1; newRows.push(r); });
@@ -18243,7 +18180,7 @@ function importReportsExcel(input){
       var res=await fetch(SUPA_URL+'/rest/v1/reports?on_conflict=unit_id,period,phan_loai,drug,lot,exp',{method:'POST',
         headers:Object.assign({},hd2,{'Prefer':'resolution=ignore-duplicates,return=minimal'}), body:JSON.stringify(_toDbRows(payload))});
       if(!res.ok){ var tt=await res.text(); toast('Lỗi ghi cloud: '+res.status+' '+tt.slice(0,90),'var(--danger)'); input.value=''; return; }
-      if(same){ try{ loadFromSupabase(periodKey, true); }catch(e){} }
+      if(same){ try{ loadFromSupabase(periodKey, true); }catch(e){ _swallow(e); } }
       _riShowResult(newRows.length, dup, periodKey, same);
     }catch(err){ toast('Lỗi đọc/nhập Excel: '+(err&&err.message||err),'var(--danger)'); }
     input.value='';
@@ -18637,7 +18574,7 @@ function switchTab(t,el){
   if(el)el.classList.add('active');
   var _pane=document.getElementById('tab-'+t); if(_pane) _pane.classList.add('active');
   if(t==='thongke')renderStats();
-  if(t==='capphat'){ try{renderCapPhat();}catch(e){} }
+  if(t==='capphat'){ try{renderCapPhat();}catch(e){ _swallow(e); } }
   if(t==='doichieu'){ _populateDcUnitFilter(); renderDoiChieu(); }
 }
 
@@ -18687,8 +18624,8 @@ function saveSettings(){
   _saveThresholdToCloud().then(function(ok){
     if(ok){
       _applyThresholdToUI();
-      try{ if(typeof renderAllAMC==='function') renderAllAMC(); }catch(e){}
-      try{ if(typeof _VM!=='undefined'){ _VM.overM = threshold.overMonths; _VM._overMUser=false; } }catch(e){}
+      try{ if(typeof renderAllAMC==='function') renderAllAMC(); }catch(e){ _swallow(e); }
+      try{ if(typeof _VM!=='undefined'){ _VM.overM = threshold.overMonths; _VM._overMUser=false; } }catch(e){ _swallow(e); }
       toast('✓ Đã lưu ngưỡng cảnh báo — áp dụng cho toàn hệ thống','var(--success)');
     } else {
       Object.assign(threshold, old); _applyThresholdToUI();
@@ -18757,7 +18694,7 @@ function _confirmModal(title, body, onOk, onCancel, okLabel, onOk2, ok2Label){
 
 function toast(msg,color){
   var t=document.getElementById('toast');
-  try{ if(/ERR_|PGRST|\{"|Could not find|Failed to fetch|_chk/.test(String(msg))) msg = _friendlyErr(msg); }catch(e){}
+  try{ if(/ERR_|PGRST|\{"|Could not find|Failed to fetch|_chk/.test(String(msg))) msg = _friendlyErr(msg); }catch(e){ _swallow(e); }
   t.textContent=msg;t.style.background=color||'#1a5276';t.style.display='block';
   clearTimeout(t._to);t._to=setTimeout(function(){t.style.display='none';},3500);
 }
@@ -18798,9 +18735,9 @@ function fullRender(){
   window._inFullRender = true;
   try{ renderBVPH(); renderBC(); } finally { window._inFullRender = false; }
   renderTP(); renderTQ(); updateLockedUI();
-  try{ _scheduleStalePrintCheck(); }catch(eS){}
+  try{ _scheduleStalePrintCheck(); }catch(eS){ _swallow(eS); }
   try{ _computeSubStates(); _renderDeadlineBanner(); }catch(eDb){ console.warn('[nhắc hạn nộp]', eDb); }
-  try{ _markUnitOptions(); }catch(eMk){}
+  try{ _markUnitOptions(); }catch(eMk){ _swallow(eMk); }
   // Nếu đang filter bảng thuốc → chỉ cập nhật data cache, không re-render (tránh xóa kết quả search)
   var _sd3 = document.getElementById('search-drug');
   var _hasSearch = _sd3 && (_sd3.value||'').trim();
@@ -18841,7 +18778,7 @@ function renderTP(){
   if(ttl) ttl.textContent = '🏙 '+_reportTitles(root).tong;
   // Cột nhập đầu kỳ: cấp Toàn quốc (C1) không có tuyến trên → hàng vào là "Mua về"; các cấp dưới giữ "Nhập tuyến trên".
   try{ var _xl=_xferLbl(root), _e1=document.getElementById('tp-th-nk'), _e2=document.getElementById('tp-th-xn');
-    if(_e1){ _e1.textContent=_xl.inp; _e1.title=_xl.inT; } if(_e2){ _e2.textContent=_xl.out; _e2.title=_xl.outT; } }catch(e){}
+    if(_e1){ _e1.textContent=_xl.inp; _e1.title=_xl.inT; } if(_e2){ _e2.textContent=_xl.out; _e2.title=_xl.outT; } }catch(e){ _swallow(e); }
   var _thTT=document.getElementById('tp-th-tuyentren');
   if(_thTT){ var _isTop=(root.utype==='kho_tq'); _thTT.textContent=_isTop?'Mua về':'Nhập tuyến trên'; _thTT.title=_isTop?'Mua/nhập khẩu từ nhà cung cấp (cấp toàn quốc không có tuyến trên)':'Nhập từ tuyến trên (TW→Miền→Tỉnh)'; }
   if(!_hasChildren(rootId)){
@@ -18859,7 +18796,7 @@ function renderTP(){
     var c = contrib[k][unitName];
     if(!c) c = contrib[k][unitName] = {t0:0,n1Ngoai:0,n23Ngoai:0,n3:0,n4:0,x1:0,x3:0,x4:0,tonCuoi:0,isBvph:!!isRoot};
     c.t0 += (r.t0||0); c.x1 += (r.x1||0); c.n3 += (r.n3||0); c.n4 += (r.n4||0);
-    try{ c.tonCuoi += calcRow(r).tonCuoi; }catch(e){}
+    try{ c.tonCuoi += calcRow(r).tonCuoi; }catch(e){ _swallow(e); }
     c.n1Ngoai += (r.n1||0); c.n23Ngoai += (r.n2||0); c.x3 += (r.x3||0); c.x4 += (r.x4||0);   // GĐ1: mọi đơn vị, không chỉ root
   }
   var _inScope = function(r){
@@ -21090,14 +21027,14 @@ function onAdminUnitFilterChange() {
   // tp-zone (tổng hợp theo cấp) tự ẩn/hiện trong renderTP tuỳ node có đơn vị trực thuộc hay không
   if(bcZone) bcZone.style.display = 'block';
 
-  try{ _fillChildUnitSelect(document.getElementById('bc-unit')); }catch(e){}
+  try{ _fillChildUnitSelect(document.getElementById('bc-unit')); }catch(e){ _swallow(e); }
   // Đổi node → vẽ lại CẢ 3 BẢNG ngay (tên/phạm vi đổi tức thì), rồi nạp cloud và vẽ lại lần nữa
-  var _redraw3 = function(){ try{ renderBVPH(); }catch(e){} try{ renderBC(); }catch(e){} try{ renderTP(); }catch(e){} try{ updateLockedUI(); }catch(e){} };
+  var _redraw3 = function(){ try{ renderBVPH(); }catch(e){ _swallow(e); } try{ renderBC(); }catch(e){ _swallow(e); } try{ renderTP(); }catch(e){ _swallow(e); } try{ updateLockedUI(); }catch(e){ _swallow(e); } };
   _redraw3();
   try{
     var pk = _currentPeriodKey ? _currentPeriodKey() : null;
     if(pk){ loadFromSupabase(pk, true).then(_redraw3).catch(_redraw3); return; }
-  }catch(e){}
+  }catch(e){ _swallow(e); }
 }
 
 
@@ -21372,7 +21309,7 @@ function renderPatientPage(){
 
 function normalizeUnit(u){
   var str = String(u||'').replace(/\u00A0/g,' ').replace(/\s+/g,' ').trim().toLowerCase();
-  try{ str = str.normalize('NFD').replace(/\p{Diacritic}/gu,''); }catch(e){}
+  try{ str = str.normalize('NFD').replace(/\p{Diacritic}/gu,''); }catch(e){ _swallow(e); }
   return str;
 }
 function _fillBnFilters(){
@@ -21537,7 +21474,7 @@ function renderPatientTable(){
   if(cntEl) cntEl.textContent = activeCount;
 
   // Cập nhật biểu đồ phác đồ trên trang Tổng quan — luôn đồng bộ với BN_DATA hiện tại
-  try{ _renderRegimenChart(); }catch(e){}
+  try{ _renderRegimenChart(); }catch(e){ _swallow(e); }
 
   var thead = document.getElementById('bn-thead');
   var tbody = document.getElementById('bn-tbody');
@@ -21674,7 +21611,8 @@ function renderPatientTable(){
   renderDuTru();
 }
 
-function escH(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+// ARC-03: dùng chung _escH (bản cũ không escape dấu nháy → không an toàn khi đặt trong thuộc tính HTML)
+function escH(s){ return _escH(s); }
 
 // --- BỘ 3 HÀM DỰ TRÙ THUỐC THÔNG MINH (THEO 12 THÁNG) ---
 
@@ -23681,8 +23619,8 @@ document.addEventListener('DOMContentLoaded', function(){
         if(le) le.textContent = '⚠ Đang kết nối hệ thống... nếu chưa thấy đủ đơn vị, vui lòng đợi.';
         setTimeout(function(){ checkSupabase(); }, 3000);
       }
-    }).catch(function(){});
-  }catch(e){}
+    }).catch(_swallow);
+  }catch(e){ _swallow(e); }
 });
 
 // Cảnh báo khi đóng tab/trình duyệt mà còn dữ liệu chưa lưu
@@ -23691,8 +23629,8 @@ window.addEventListener('beforeunload', function(e){
     // Cố gắng lưu ngay (flush) trước khi thoát — dùng sendBeacon nếu được
     try{
       var periodKey = _currentPeriodKey();
-      if(periodKey && _supaOnline) saveToSupabase(periodKey).catch(function(){});
-    }catch(_e){}
+      if(periodKey && _supaOnline) saveToSupabase(periodKey).catch(_swallow);
+    }catch(_e){ _swallow(_e); }
     e.preventDefault();
     e.returnValue = 'Bạn có dữ liệu chưa được lưu lên hệ thống. Bạn có chắc chắn muốn thoát không?';
     return e.returnValue;
@@ -23732,7 +23670,7 @@ function _safeRefreshNow(fromTimer){
     var force = (Date.now() - (_lastFullRefreshAt || 0)) > 5*60*1000;
     if(sig && sig === _lastReportsSig && !force){
       _silentRefreshInProgress = false;
-      try{ loadNotifications(); }catch(e){}
+      try{ loadNotifications(); }catch(e){ _swallow(e); }
       return;
     }
     _lastReportsSig = sig; _lastFullRefreshAt = Date.now();
@@ -23757,7 +23695,7 @@ async function _reportsChangeSig(pk){
 }
 function _doSilentReload(pk, _t0){
   _silentRefreshInProgress = true;
-  var _pr = loadFromSupabase(pk, true).catch(function(){}).finally(function(){
+  var _pr = loadFromSupabase(pk, true).catch(_swallow).finally(function(){
     _silentRefreshInProgress = false;
     // Lượt tải mất > 5s → máy chủ đang tải nặng: giãn chu kỳ tương ứng (tối đa 5 phút)
     var _dt = Date.now() - _t0;
@@ -23766,11 +23704,11 @@ function _doSilentReload(pk, _t0){
     var tqEl = document.getElementById('tq-transfer-table');
     if(tqEl && tqEl.offsetParent !== null){
       _tqTransferCache = null;  // xóa cache để fetch mới
-      _renderTQTransfersCached().catch(function(){});
+      _renderTQTransfersCached().catch(_swallow);
     }
   });
   // Đồng thời làm mới chuông thông báo cho cảm giác tức thì
-  try{ loadNotifications(); }catch(e){}
+  try{ loadNotifications(); }catch(e){ _swallow(e); }
   return _pr;
 }
 var _silentRefreshInProgress = false;
@@ -23790,7 +23728,7 @@ function _startAutoRefresh(){
 document.addEventListener('visibilitychange', function(){
   if(!document.hidden){
     setTimeout(_safeRefreshNow, 150);
-    try{ if(currentUser) checkPendingTransfers(); }catch(e){}
+    try{ if(currentUser) checkPendingTransfers(); }catch(e){ _swallow(e); }
   }
 });
 // Làm mới khi cửa sổ được focus (bổ sung cho visibilitychange trên một số trình duyệt)
@@ -24055,7 +23993,7 @@ const CAP_CO_TINH = ['bv_dm_tinh','bv_kv_tinh','ttksbt_tinh','kho_noitru','dvcs'
 let PROVINCE_OVERRIDES = {};   // vd: { 'Tỉnh Quảng Ninh': 'TP. Quảng Ninh' }
 
 function tinhDisplay(orig){ return PROVINCE_OVERRIDES[orig] || orig; }
-function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function esc(s){ return _escH(s); }   // ARC-03: một hàm escape duy nhất (_escH)
 
 // ── Lưu trên Supabase: settings.key = 'province_names' → {tên gốc: tên hiển thị} ──
 async function loadProvinceNames(){
@@ -24063,7 +24001,7 @@ async function loadProvinceNames(){
   if(v && typeof v==='object' && !Array.isArray(v)){
     PROVINCE_OVERRIDES = {};
     Object.keys(v).forEach(k=>{ if(v[k] && v[k]!==k) PROVINCE_OVERRIDES[k]=String(v[k]); });
-    try{ refreshTinhEverywhere(); }catch(e){}
+    try{ refreshTinhEverywhere(); }catch(e){ _swallow(e); }
   }
 }
 let _pnSaveTimer=null;
@@ -24224,7 +24162,7 @@ function peResetRow(id){ const inp=document.getElementById(id); if(!inp) return;
 // Dựng lại mọi nơi đang hiển thị tên tỉnh (dropdown đang mở + bảng + cây)
 function refreshTinhEverywhere(){
   const r = document.getElementById('sel-region')?.value;
-  if(r){ try{ fillTinh(r,_sapNhapMode); }catch(e){} }
+  if(r){ try{ fillTinh(r,_sapNhapMode); }catch(e){ _swallow(e); } }
   updateStats(); renderTree(); renderTable();
 }
 
@@ -24329,7 +24267,7 @@ function _tkShowNewPass(ten, user, pass){
   var html = 'Tài khoản <b>@'+_escH(user)+'</b> ('+_escH(ten)+')<br><br>Mật khẩu:'
     + '<div style="font:700 18px monospace;background:#f1f5f9;border-radius:8px;padding:10px 14px;margin:8px 0;user-select:all;letter-spacing:1px">'+_escH(pass)+'</div>'
     + '<span style="font-size:12px;color:#b45309">⚠ Hãy sao chép và báo trực tiếp cho người phụ trách. Mật khẩu chỉ hiện 1 lần này.</span>';
-  try{ navigator.clipboard && navigator.clipboard.writeText(pass).catch(function(){}); }catch(e){}
+  try{ navigator.clipboard && navigator.clipboard.writeText(pass).catch(_swallow); }catch(e){ _swallow(e); }
   _confirmModal('🔑 Mật khẩu tài khoản mới', html, function(){}, null, 'Đã sao chép');
 }
 async function _tkSettingsGet(key){
@@ -24361,7 +24299,7 @@ function updateStats(){
   document.getElementById('s-pending').textContent=_L.filter(a=>a.status==='pending').length;
   document.getElementById('s-units').textContent=_U.length;
   document.getElementById('sb-cnt').textContent=_A.length;
-  try{ _tkGateButtons(); }catch(e){}
+  try{ _tkGateButtons(); }catch(e){ _swallow(e); }
 }
 
 
@@ -24560,7 +24498,7 @@ async function openRegionManager(){
   if(!(window.currentUser&&window.currentUser.role==='admin')){ showToast('⚠ Chỉ quản trị viên được quản lý miền'); return; }
   document.getElementById('rgm-overlay').style.display='flex';
   document.getElementById('rgm-body').innerHTML='<div class="rm-empty">Đang tải…</div>';
-  try{ await window._loadUnitsTree(); }catch(e){}
+  try{ await window._loadUnitsTree(); }catch(e){ _swallow(e); }
   await _rmLoadCfg();
   renderRegionManager();
 }
@@ -24608,10 +24546,10 @@ function renderRegionManager(){
   window.__rmRows=rows;
 }
 async function _rmAfterChange(msg){
-  try{ await window._loadUnitsTree(); }catch(e){}
+  try{ await window._loadUnitsTree(); }catch(e){ _swallow(e); }
   await _rmLoadCfg();
-  try{ await window.tkLoadFromCloud(); }catch(e){}
-  try{ fillRegions(); }catch(e){}
+  try{ await window.tkLoadFromCloud(); }catch(e){ _swallow(e); }
+  try{ fillRegions(); }catch(e){ _swallow(e); }
   renderRegionManager(); if(msg) showToast(msg);
 }
 async function rmRename(key){
@@ -24685,7 +24623,7 @@ async function rmMoveProv(){
   }catch(e){
     const m=String(e.message||e);
     showToast('❌ Chuyển lỗi: '+(/404|move_units_region/.test(m)&&!/ERR_/.test(m)?'chưa chạy sql/03_quan_ly_mien.sql':m));
-    try{ await _rmAfterChange(); }catch(e2){}
+    try{ await _rmAfterChange(); }catch(e2){ _swallow(e2); }
   }
 }
 
@@ -25640,7 +25578,7 @@ function exportCSV(){
   const el=document.createElement('a');el.href=url;el.download='tai_khoan_ntp.csv';el.click();
 }
 function showToast(msg){
-  try{ if(window._friendlyErr && /ERR_|PGRST|\{"|Could not find|Failed to fetch|_chk/.test(String(msg))) msg = window._friendlyErr(msg); }catch(e){}
+  try{ if(window._friendlyErr && /ERR_|PGRST|\{"|Could not find|Failed to fetch|_chk/.test(String(msg))) msg = window._friendlyErr(msg); }catch(e){ _swallow(e); }
   const t=document.createElement('div');
   t.textContent=msg;
   t.style.cssText='position:fixed;bottom:28px;right:28px;background:#1A2332;color:#fff;padding:13px 20px;border-radius:10px;font-size:13px;font-weight:600;z-index:999;box-shadow:0 4px 20px rgba(0,0,0,.25)';
@@ -25956,7 +25894,7 @@ async function confirmImport(){
           p_user:r.user, p_name:r.ten, p_unit_id:unitId, p_role:'don_vi', p_new_pass:pass, p_email:r.email||'', p_phone:r.phone||'', p_status:'active' }); }
         catch(eU){ rcErr=eU; }
         if(rcErr || rc!=='OK'){
-          try{ await window._rpc('delete_unit',{ p_actor:window._authUser, p_actor_pass:window._authPass, p_id:unitId }); }catch(eD){}
+          try{ await window._rpc('delete_unit',{ p_actor:window._authUser, p_actor_pass:window._authPass, p_id:unitId }); }catch(eD){ _swallow(eD); }
           throw new Error('Tạo tài khoản: '+(rcErr?(rcErr.message||rcErr):_tkErr(rc)));
         }
         nodeOf[r.user]=unitId; nOk++;
@@ -26060,14 +25998,14 @@ function _tkRenderOnly(){
       nextId = idseq;
       usedNames = new Set(accs.map(function(a){return a.user;}));
       window.accounts = arr;
-      try{ _syncRegionNames(); }catch(e){}
+      try{ _syncRegionNames(); }catch(e){ _swallow(e); }
       try{ if(typeof _rmLoadCfg==='function') await _rmLoadCfg(); }catch(e){ console.warn('[regions]',e); }
       window.nextId = idseq;
       window.usedNames = usedNames;
       // Cấu hình hiển thị lưu trên cloud: tên tỉnh, gộp miền, gom đơn vị
-      try{ await loadProvinceNames(); }catch(e){}
-      try{ await loadRegionMerges(); if(typeof fillRegions==='function') fillRegions(); }catch(e){}
-      try{ await loadUnitStructure(); }catch(e){}
+      try{ await loadProvinceNames(); }catch(e){ _swallow(e); }
+      try{ await loadRegionMerges(); if(typeof fillRegions==='function') fillRegions(); }catch(e){ _swallow(e); }
+      try{ await loadUnitStructure(); }catch(e){ _swallow(e); }
       if(window.updateStats) updateStats();
       if(window.renderTree) renderTree();
       if(window.renderTable) renderTable();
@@ -26709,7 +26647,7 @@ function _vmPdKey(bn){ var p=bn.pd||bn.phacDo||''; return (typeof PHAC_DO!=='und
 function _vmBnUid(bn){
   var u=bn.unit||bn.donVi||''; if(!u) return null;
   if(UNIT_BY_ID[u]) return u;
-  try{ var id=unitIdByName(u); if(id) return id; }catch(e){}
+  try{ var id=unitIdByName(u); if(id) return id; }catch(e){ _swallow(e); }
   var n=UNIT_BY_NAME[_normName(u)]; return n? n.id : null;
 }
 function _vmBnBuild(){
@@ -27154,7 +27092,7 @@ function ppOpen(){
   var yEl = document.getElementById('pp-year'), qEl = document.getElementById('pp-q'), iEl = document.getElementById('pp-issuer');
   if(!yEl) return;
   if(!_PP.year){
-    var now = new Date(), gp = null; try{ gp = getSelectedPeriod(); }catch(e){}
+    var now = new Date(), gp = null; try{ gp = getSelectedPeriod(); }catch(e){ _swallow(e); }
     _PP.year = (gp && gp.year) ? String(gp.year) : String(now.getFullYear());
     _PP.q = (gp && gp.type==='quarter') ? gp.q : ((gp && gp.type==='month') ? Math.floor((parseInt(String(gp.val).slice(5,7),10)-1)/3)+1 : Math.floor(now.getMonth()/3)+1);
   }
@@ -27200,7 +27138,7 @@ async function ppReload(force){
   try{
     var r = await fetch(SUPA_URL+'/rest/v1/pp_docs?period='+(_ppIsYear() ? ('like.'+_PP.year+'-Q*') : ('eq.'+encodeURIComponent(_ppPeriod())))+'&select=*&order=ngay_vb.asc,created_at.asc', {headers:_supaHdr, cache:'no-store'});
     if(!r.ok){
-      var t = ''; try{ t = await r.text(); }catch(e){}
+      var t = ''; try{ t = await r.text(); }catch(e){ _swallow(e); }
       _PP.missing = (r.status===404 || /PGRST205|PGRST204|42P01|does not exist|Could not find the table/i.test(t));
       _PP.loading = false;
       root.innerHTML = '<div class="pp-empty">'+(_PP.missing
@@ -27453,7 +27391,7 @@ async function ppDocSave(id){
     else { body.from_unit_id = _PP.issuer; body.status = 'draft';
       r = await fetch(SUPA_URL+'/rest/v1/pp_docs', {method:'POST', headers:_ppHd({'Prefer':'return=representation'}), body:JSON.stringify([body])});
       if(!r.ok && r.status === 400){   // máy chủ chưa chạy sql/13 (chưa có cột status) → tạo như cũ, không có chế độ nháp
-        var _t0 = ''; try{ _t0 = await r.clone().text(); }catch(e0){}
+        var _t0 = ''; try{ _t0 = await r.clone().text(); }catch(e0){ _swallow(e0); }
         if(/status/i.test(_t0)){ delete body.status; r = await fetch(SUPA_URL+'/rest/v1/pp_docs', {method:'POST', headers:_ppHd({'Prefer':'return=representation'}), body:JSON.stringify([body])}); }
       } }
     if(!r.ok) throw new Error(await _ppErr(r));
@@ -27465,7 +27403,7 @@ async function ppDocSave(id){
     if(!id && nd && nd.id) ppEditStart();
   }catch(e){ toast('✗ Không lưu được văn bản: '+((e&&e.message)||e),'var(--danger)'); if(btn){ btn.disabled=false; btn.textContent = id?'Lưu':'Tạo văn bản'; } }
 }
-async function _ppErr(r){ var t=''; try{ t = await r.text(); }catch(e){} var m=t; try{ m = JSON.parse(t).message || t; }catch(e){} return String(m||('HTTP '+r.status)).slice(0,200); }
+async function _ppErr(r){ var t=''; try{ t = await r.text(); }catch(e){ _swallow(e); } var m=t; try{ m = JSON.parse(t).message || t; }catch(e){ _swallow(e); } return String(m||('HTTP '+r.status)).slice(0,200); }
 async function ppDocStatus(id, st){
   var d = _ppDocById(id); if(!d) return;
   var go = async function(){
@@ -27834,7 +27772,7 @@ async function ppMarkDone(docId, unitId, on, drugForDetail){
 // ── IN BẢNG PHÂN PHỐI theo mẫu văn bản (quốc hiệu, số VB, bảng thuốc × đơn vị, nơi nhận, chữ ký) ──
 function _ppPrintCfg(){
   var issuer = UNIT_BY_ID[_PP.issuer] || {}, inf = (typeof UNIT_INFO!=='undefined' && UNIT_INFO[_PP.issuer]) || {}, saved = {};
-  try{ saved = JSON.parse(localStorage.getItem('pp_print_'+_PP.issuer) || '{}') || {}; }catch(e){}
+  try{ saved = JSON.parse(localStorage.getItem('pp_print_'+_PP.issuer) || '{}') || {}; }catch(e){ _swallow(e); }
   var def = { org1:(issuer.utype==='kho_tq' ? 'BỘ Y TẾ' : ''), org2:String(issuer.name||'').toUpperCase(), place:(inf.place||''),
               signTitle:'GIÁM ĐỐC', signName:'', noiNhan:'- Theo danh sách;\n- Phòng: TCKT, Vật tư;\n- Lưu: VT.', orient:'auto' };
   Object.keys(def).forEach(function(k){ if(typeof saved[k] === 'string') def[k] = saved[k]; });
@@ -27923,13 +27861,13 @@ function _ppPrintHtml(c){
 function ppPrint(){
   var g = function(id){ var e = document.getElementById(id); return e ? e.value : ''; };
   var c = { org1:g('pp-p-org1').trim(), org2:g('pp-p-org2').trim(), place:g('pp-p-place').trim(), signTitle:g('pp-p-st').trim(), signName:g('pp-p-sn').trim(), noiNhan:g('pp-p-nn'), orient:g('pp-p-or')||'auto' };
-  try{ localStorage.setItem('pp_print_'+_PP.issuer, JSON.stringify(c)); }catch(e){}
+  try{ localStorage.setItem('pp_print_'+_PP.issuer, JSON.stringify(c)); }catch(e){ _swallow(e); }
   var html = _ppPrintHtml(c);
   var w = window.open('', '_blank', 'width=1000,height=800');
   if(!w){ toast('Trình duyệt đang chặn cửa sổ in — cho phép cửa sổ bật lên (pop-up) cho trang này rồi bấm In lại','var(--danger)'); return; }
   var ov = document.getElementById('pp_ov'); if(ov) ov.remove();
   w.document.open(); w.document.write(html); w.document.close();
-  setTimeout(function(){ try{ w.focus(); w.print(); }catch(e){} }, 350);
+  setTimeout(function(){ try{ w.focus(); w.print(); }catch(e){ _swallow(e); } }, 350);
 }
 
 function _isoLocalPP(d){ return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
@@ -28006,7 +27944,7 @@ async function _ppAskLink(row, qty){
   var orig = window.updField;
   var wrapped = function(prefix, rowIdx, field, val){
     var row = null, before = null;
-    if(field === 'n1'){ try{ var arr = prefix==='bvph' ? bvphData : bcData, i = getReal(prefix, rowIdx); if(i>=0){ row = arr[i]; before = Number(row.n1)||0; } }catch(e){} }
+    if(field === 'n1'){ try{ var arr = prefix==='bvph' ? bvphData : bcData, i = getReal(prefix, rowIdx); if(i>=0){ row = arr[i]; before = Number(row.n1)||0; } }catch(e){ _swallow(e); } }
     var res = orig.apply(this, arguments);
     if(row){ var after = Number(row.n1)||0; if(after>0 && after!==before) setTimeout(function(){ _ppAskLink(row, after); }, 300); }
     return res;
@@ -28109,7 +28047,7 @@ async function _ppAskLink(row, qty){
     return _actOn(PERM, u.user, _tierOf(u.user), a);
   };
   function _deny(){
-    try{ toast('🔒 Tài khoản của bạn không được phân quyền dùng chức năng này.','var(--danger)'); }catch(e){}
+    try{ toast('🔒 Tài khoản của bạn không được phân quyền dùng chức năng này.','var(--danger)'); }catch(e){ _swallow(e); }
   }
 
   // ── Bọc hàm hành động & hàm cổng sửa có sẵn ──
@@ -28166,7 +28104,7 @@ async function _ppAskLink(row, qty){
   }
   function _scanSoon(){ if(!_scanT) _scanT = setTimeout(_scan, 120); }
   try{ new MutationObserver(function(){ if(_denyRe || document.querySelector('.perm-off')) _scanSoon(); })
-         .observe(document.body, {childList:true, subtree:true}); }catch(e){}
+         .observe(document.body, {childList:true, subtree:true}); }catch(e){ _swallow(e); }
 
   // ── Áp dụng lên menu ──
   function _apply(){
@@ -28212,7 +28150,7 @@ async function _ppAskLink(row, qty){
   if(typeof _origHub==='function'){
     window._regateHubUI = function(){
       var r = _origHub.apply(this, arguments);
-      try{ if(!_loaded) _load(); else _apply(); }catch(e){}
+      try{ if(!_loaded) _load(); else _apply(); }catch(e){ _swallow(e); }
       return r;
     };
   }
@@ -28387,10 +28325,10 @@ async function _ppAskLink(row, qty){
         throw new Error('đọc lại không khớp');
       PERM = _norm(back); DRAFT = _clone(PERM);
       _status('✓ Đã lưu — áp dụng khi tài khoản đăng nhập / tải lại trang', '#15803d');
-      try{ toast('✓ Đã lưu phân quyền chức năng'); }catch(e){}
+      try{ toast('✓ Đã lưu phân quyền chức năng'); }catch(e){ _swallow(e); }
     }catch(e){
       _status('✕ Lưu lỗi: '+String(e&&e.message||e).slice(0,100), 'var(--danger)');
-      try{ toast('Lưu phân quyền lỗi: '+String(e&&e.message||e).slice(0,80),'var(--danger)'); }catch(e2){}
+      try{ toast('Lưu phân quyền lỗi: '+String(e&&e.message||e).slice(0,80),'var(--danger)'); }catch(e2){ _swallow(e2); }
     }
     if(b) b.disabled=false;
   };
@@ -28581,7 +28519,7 @@ async function _ppAskLink(row, qty){
   }
   function icon(k){ var s = sb(k) && sb(k).querySelector('svg'); return s ? s.outerHTML : ''; }
   function activeKey(){ var a = document.querySelector('.app > .sidebar .sb-item.active'); return a && a.id ? a.id.replace('sb-','') : ''; }
-  function go(k){ mSheet(false); var b = sb(k); if(b) b.click(); try{ var p=document.getElementById('page-'+k); if(p) p.scrollTop=0; }catch(e){} }
+  function go(k){ mSheet(false); var b = sb(k); if(b) b.click(); try{ var p=document.getElementById('page-'+k); if(p) p.scrollTop=0; }catch(e){ _swallow(e); } }
   window._mGo = go;
 
   var _last = '';
@@ -28637,7 +28575,7 @@ async function _ppAskLink(row, qty){
   var _t = 0;
   function soon(){ if(!_t) _t = setTimeout(function(){ _t=0; if(MQ.matches) build(); }, 60); }
   var side = document.querySelector('.app > .sidebar');
-  if(side){ try{ new MutationObserver(soon).observe(side, {subtree:true, attributes:true, attributeFilter:['class','style'], childList:true}); }catch(e){} }
+  if(side){ try{ new MutationObserver(soon).observe(side, {subtree:true, attributes:true, attributeFilter:['class','style'], childList:true}); }catch(e){ _swallow(e); } }
   var _nav = window.nav;
   if(typeof _nav === 'function'){
     window.nav = function(){ var r = _nav.apply(this, arguments); soon(); return r; };

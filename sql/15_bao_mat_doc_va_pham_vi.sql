@@ -397,6 +397,9 @@ create policy app_read_scope on public.settings as restrictive for select to ano
 
 -- units: đọc công khai (không thêm chính sách hạn chế)
 
+-- Đánh dấu CSDL đã nhận bản sửa kiểm toán → các file 02–11 tự từ chối chạy lại (ARC-04)
+insert into public.app_config(key, value) values ('audit_fix_v1', 'on') on conflict (key) do nothing;
+
 notify pgrst, 'reload schema';
 
 -- ═══════════════════════════════════════════════════════════════════════
