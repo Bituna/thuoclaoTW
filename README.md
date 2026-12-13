@@ -1,5 +1,18 @@
 # thuoclaoTW
 
+## Cấu trúc
+
+| Đường dẫn | Nội dung |
+| --- | --- |
+| `index.html` | Khung giao diện (HTML) |
+| `css/` | Giao diện chung, giao diện quản lý tài khoản |
+| `js/00-ghi-loi.js` … `js/07-giao-dien-dien-thoai.js` | Mã app, nạp theo đúng thứ tự trong `index.html` |
+| `sql/` | Migration Supabase (KHÔNG được deploy — xem `.vercelignore`) |
+| `tools/cap_nhat_phien_ban.py` | Cập nhật `?v=` cho file JS/CSS — **chạy sau mỗi lần sửa js/ hoặc css/** |
+| `vercel.json` | Header bảo mật (CSP, chống nhúng iframe, nosniff…) |
+
+Site chạy trên **Vercel**, tự deploy khi nhánh chính thay đổi → mọi thay đổi cần SQL mới phải chạy SQL **trước** khi merge.
+
 ## Cài đặt SQL (Supabase → SQL Editor)
 
 Chạy lần lượt, mỗi file 1 lần (chạy lại vẫn an toàn):
@@ -30,7 +43,17 @@ App bản mới **cần** `sql/15`, `sql/16`, `sql/17`, `sql/19` (không còn đ
 
 1. Chạy `sql/kiem_tra_hien_trang.sql` (chỉ đọc), lưu kết quả. Bật sao lưu / PITR cho project.
 2. Chạy thử 15 → 16 → 17 → 19 + app mới trên project **staging**: đăng nhập từng loại tài khoản, nạp báo cáo, lưu, xoá dòng, xác nhận / huỷ phiếu, quản lý tài khoản.
-3. Production, trong 1 khung giờ bảo trì: chạy 15 → 16 → 17 → 19, rồi deploy `index.html` mới ngay sau đó.
+3. Production, trong 1 khung giờ bảo trì: chạy 15 → 16 → 17 → 19, rồi **merge PR** (Vercel tự deploy app mới) ngay sau đó.
 4. Sửa tay bệnh nhân / cấp phát chưa gắn được `unit_id` (truy vấn ở cuối `sql/15`).
 5. Thêm mã `integrity` cho thẻ script SheetJS (hướng dẫn ngay trong `index.html`).
 6. Sau 1–2 tuần, xem `security_violations`; nếu sạch thì chạy `sql/18`.
+7. Sau mỗi lần chạy SQL: chạy `sql/kiem_tra_phien_ban_ham.sql` (chỉ đọc) — mọi dòng phải là `true`.
+
+> Từ khi chạy `sql/15`, các file `02`–`11` **tự từ chối chạy lại** (chạy lại sẽ đưa lỗi cũ trở về).
+> Dựng CSDL mới từ đầu vẫn chạy được 01 → 19 theo thứ tự.
+
+## Gỡ lỗi
+
+Lỗi bị bỏ qua (trước đây là `catch` rỗng) được ghi vào `window.__swallowed` (200 mục gần nhất):
+mở DevTools → Console → gõ `__swallowed`.
+

@@ -14,6 +14,20 @@
 -- File này dựng lại 2 hàm (bản ở 04 và 07) và chỉ THÊM đoạn kiểm tra admin.
 -- ═══════════════════════════════════════════════════════════════════════
 
+-- ── CHẶN CHẠY LẠI (thêm 12/2026, ARC-04) ─────────────────────────────────
+-- Các hàm trong file này đã được thay bằng bản mới ở sql/15 → sql/19. Chạy lại file này SAU khi đã
+-- chạy sql/15 sẽ đưa lỗi cũ trở lại (mã phiên dạng rõ, kẹp số về 0, xác thực bằng mật khẩu…), nên dừng ngay.
+do $$
+declare v boolean := false;
+begin
+  if to_regclass('public.app_config') is not null then
+    execute 'select exists (select 1 from public.app_config where key = ''audit_fix_v1'')' into v;
+  end if;
+  if v then
+    raise exception 'DỪNG: % đã được thay bằng sql/15–19. Không chạy lại file này trên CSDL đã cập nhật.', '09_cai_dat_chi_admin.sql';
+  end if;
+end $$;
+
 create or replace function app_private._admin_setting_keys()
 returns text[] language sql immutable as $$
   select array['threshold', 'regions', 'province_names', 'region_merges', 'unit_groups',

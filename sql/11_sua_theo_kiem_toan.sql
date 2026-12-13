@@ -17,6 +17,20 @@
 -- ═══════════════════════════════════════════════════════════════════════
 
 -- ── 0) Công tắc (mặc định TẮT — bật khi đã rà dữ liệu, xem cuối file) ────
+-- ── CHẶN CHẠY LẠI (thêm 12/2026, ARC-04) ─────────────────────────────────
+-- Các hàm trong file này đã được thay bằng bản mới ở sql/15 → sql/19. Chạy lại file này SAU khi đã
+-- chạy sql/15 sẽ đưa lỗi cũ trở lại (mã phiên dạng rõ, kẹp số về 0, xác thực bằng mật khẩu…), nên dừng ngay.
+do $$
+declare v boolean := false;
+begin
+  if to_regclass('public.app_config') is not null then
+    execute 'select exists (select 1 from public.app_config where key = ''audit_fix_v1'')' into v;
+  end if;
+  if v then
+    raise exception 'DỪNG: % đã được thay bằng sql/15–19. Không chạy lại file này trên CSDL đã cập nhật.', '11_sua_theo_kiem_toan.sql';
+  end if;
+end $$;
+
 insert into public.app_config(key, value) values ('strict_period_lock', 'off') on conflict (key) do nothing;
 insert into public.app_config(key, value) values ('cascade_zero_orphan', 'off') on conflict (key) do nothing;
 
